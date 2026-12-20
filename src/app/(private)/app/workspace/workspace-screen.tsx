@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Plus } from "lucide-react";
+import { ArrowLeft, Building2, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { LanguagePicker } from "@/components/ui/language-picker";
 import { appPaths } from "@/lib/app-paths";
 import { toast } from "@/lib/toast";
+import { cn } from "@/lib/utils";
 import {
   createOrganizationDetailsSchema,
   createOrganizationInputSchema,
@@ -40,10 +41,12 @@ function FormField({
 }: FormFieldProps) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={htmlFor} className="text-sm text-foreground">
+      <label htmlFor={htmlFor} className="text-sm font-medium text-foreground">
         {label}
         {optional ? (
-          <span className="ml-1.5 text-xs text-muted-foreground">Optional</span>
+          <span className="ml-1.5 text-xs font-normal text-muted-foreground">
+            Optional
+          </span>
         ) : null}
       </label>
       {children}
@@ -63,9 +66,11 @@ function FormSection({
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-4 border-t border-border py-6 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-8">
+    <section className="app-card grid gap-5 p-5 sm:p-6 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-8">
       <div>
-        <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+        <h2 className="text-[0.9375rem] font-semibold text-foreground">
+          {title}
+        </h2>
         <p className="mt-1 text-sm text-muted-foreground">{description}</p>
       </div>
       <div className="flex flex-col gap-4">{children}</div>
@@ -89,18 +94,31 @@ function FlowHeader({
   backLabel: string;
 }) {
   return (
-    <header className="mb-6">
+    <header className="mb-8">
       <button
         type="button"
         onClick={onBack}
-        className="mb-5 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
       >
-        <ArrowLeft className="h-3.5 w-3.5" />
+        <ArrowLeft className="h-4 w-4" />
         {backLabel}
       </button>
-      <p className="app-num text-xs text-muted-foreground">Step {step} of 2</p>
-      <h1 className="app-page-title mt-1">{title}</h1>
-      <p className="mt-1 max-w-xl text-sm text-muted-foreground">
+      <div className="flex items-center gap-3">
+        <div className="flex gap-1.5" aria-hidden>
+          {[1, 2].map((n) => (
+            <span
+              key={n}
+              className={cn(
+                "h-1.5 w-10 rounded-full",
+                n <= step ? "bg-primary" : "bg-border",
+              )}
+            />
+          ))}
+        </div>
+        <p className="text-xs font-medium text-primary">Step {step} of 2</p>
+      </div>
+      <h1 className="app-page-title mt-3">{title}</h1>
+      <p className="mt-1.5 max-w-xl text-sm text-muted-foreground">
         {description}
       </p>
     </header>
@@ -297,13 +315,13 @@ export function WorkspaceScreen() {
   if (isPending) {
     return (
       <div className="mx-auto max-w-2xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
-        <div className="app-shimmer h-6 w-40 rounded-sm" />
-        <div className="app-shimmer mt-3 h-4 w-72 rounded-sm" />
-        <div className="mt-8 space-y-px overflow-hidden rounded-md border border-border">
+        <div className="app-shimmer h-6 w-40 rounded-md" />
+        <div className="app-shimmer mt-3 h-4 w-72 rounded-md" />
+        <div className="mt-8 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card shadow-card">
           {[0, 1].map((i) => (
-            <div key={i} className="flex items-center gap-3 bg-card px-4 py-3">
-              <div className="app-shimmer h-9 w-9 rounded-sm" />
-              <div className="app-shimmer h-4 w-48 rounded-sm" />
+            <div key={i} className="flex items-center gap-4 px-5 py-4">
+              <div className="app-shimmer h-11 w-11 rounded-xl" />
+              <div className="app-shimmer h-4 w-48 rounded-md" />
             </div>
           ))}
         </div>
@@ -333,10 +351,10 @@ export function WorkspaceScreen() {
         />
 
         {referencePending ? (
-          <div className="space-y-4 border-t border-border py-6">
-            <div className="app-shimmer h-10 rounded-sm" />
-            <div className="app-shimmer h-10 rounded-sm" />
-            <div className="app-shimmer h-10 rounded-sm" />
+          <div className="app-card space-y-4 p-6">
+            <div className="app-shimmer h-10 rounded-md" />
+            <div className="app-shimmer h-10 rounded-md" />
+            <div className="app-shimmer h-10 rounded-md" />
           </div>
         ) : (
           <form
@@ -344,6 +362,7 @@ export function WorkspaceScreen() {
               event.preventDefault();
               handleDetailsNext();
             }}
+            className="flex flex-col gap-4"
           >
             <FormSection
               title="Business"
@@ -443,7 +462,7 @@ export function WorkspaceScreen() {
               </div>
             </FormSection>
 
-            <div className="flex items-center justify-end gap-2 border-t border-border pt-5">
+            <div className="flex items-center justify-end gap-2 pt-2">
               <Button
                 type="button"
                 variant="ghost"
@@ -488,8 +507,8 @@ export function WorkspaceScreen() {
           />
         </div>
 
-        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-background/95 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3 sm:px-6">
+        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-card/95 shadow-[0_-4px_16px_-8px_rgb(16_24_40/0.12)] backdrop-blur-sm">
+          <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-4 sm:px-6">
             <p className="min-w-0 flex-1 truncate text-sm">
               <span className="font-medium text-foreground">
                 {orgName.trim() || "New workspace"}
@@ -524,7 +543,7 @@ export function WorkspaceScreen() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <header className="mb-8 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="app-page-title">
             {orgList.length > 0 ? "Your workspaces" : "Set up your business"}
@@ -536,13 +555,7 @@ export function WorkspaceScreen() {
           </p>
         </div>
         {orgList.length > 0 ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className="gap-1.5"
-            onClick={handleStartCreate}
-          >
+          <Button type="button" className="gap-1.5" onClick={handleStartCreate}>
             <Plus />
             New workspace
           </Button>
@@ -564,10 +577,26 @@ export function WorkspaceScreen() {
           isBusy={busy}
         />
       ) : (
-        <Button type="button" onClick={handleStartCreate} className="gap-1.5">
-          <Plus />
-          Create workspace
-        </Button>
+        <div className="rounded-2xl border-2 border-dashed border-border bg-card px-6 py-12 text-center">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-accent text-primary">
+            <Building2 aria-hidden className="h-6 w-6" />
+          </span>
+          <p className="mt-4 font-semibold text-foreground">
+            No workspaces yet
+          </p>
+          <p className="mx-auto mt-1 max-w-sm text-sm text-muted-foreground">
+            It takes about a minute. You can invite your team afterwards.
+          </p>
+          <Button
+            type="button"
+            size="lg"
+            onClick={handleStartCreate}
+            className="mt-6 gap-1.5"
+          >
+            <Plus />
+            Create workspace
+          </Button>
+        </div>
       )}
     </div>
   );

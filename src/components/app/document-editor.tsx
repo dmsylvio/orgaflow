@@ -268,7 +268,7 @@ export function LineItemsEditor({
                     type="button"
                     onClick={() => onRemove(line.id)}
                     aria-label={`Remove item ${index + 1}`}
-                    className="flex h-10 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
+                    className="flex h-10 w-9 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -389,7 +389,7 @@ export function DocumentSummary({
                   title={label}
                   onClick={() => onDiscountTypeChange(type)}
                   className={cn(
-                    "flex h-8 w-9 items-center justify-center rounded-md transition-colors",
+                    "flex h-8 w-9 items-center justify-center rounded-lg transition-colors",
                     discountType === type
                       ? "bg-card text-foreground shadow-sm"
                       : "text-muted-foreground hover:text-foreground",
@@ -427,7 +427,7 @@ export function DocumentSummary({
                   type="button"
                   onClick={() => onRemoveTax(row.key)}
                   aria-label="Remove tax"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -572,7 +572,7 @@ export function AttachmentList({
               disabled={removing}
               onClick={() => onRemove(entry.key)}
               aria-label={`Remove ${entry.name}`}
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-40"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive disabled:opacity-40"
             >
               <X className="h-4 w-4" />
             </button>

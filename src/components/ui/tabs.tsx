@@ -34,7 +34,7 @@ export function TabsList({
   return (
     <div
       className={cn(
-        "inline-flex h-10 items-center gap-1 rounded-md border border-border bg-muted/60 p-1",
+        "inline-flex h-10 items-center gap-1 rounded-lg bg-muted p-1",
         className,
       )}
     >
@@ -59,9 +59,9 @@ export function TabsTrigger({
       type="button"
       onClick={() => setActive(value)}
       className={cn(
-        "inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold transition-all",
+        "inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-all",
         isActive
-          ? "bg-card text-foreground shadow-[0_1px_2px_rgba(28,25,23,0.10)]"
+          ? "bg-card text-foreground shadow-card"
           : "text-muted-foreground hover:text-foreground",
         className,
       )}

@@ -28,9 +28,11 @@ export default function AuthLayout({
   return (
     <div className="flex min-h-dvh bg-background">
       {/* ── Brand panel ── */}
-      <aside className="relative hidden min-h-dvh w-[46%] shrink-0 flex-col overflow-hidden bg-[#070A1A] text-white lg:flex">
-        <div aria-hidden className="app-aurora absolute inset-0" />
-        <div aria-hidden className="app-grid absolute inset-0" />
+      <aside className="relative hidden min-h-dvh w-[46%] shrink-0 flex-col overflow-hidden bg-primary text-white lg:flex">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_50%_at_0%_0%,rgb(255_255_255/0.16),transparent)]"
+        />
 
         <div className="relative flex flex-1 flex-col px-12 py-10 xl:px-16">
           <NextLink href="/" aria-label="Orgaflow home" className="w-fit">
@@ -38,19 +40,17 @@ export default function AuthLayout({
           </NextLink>
 
           <div className="my-auto py-10">
-            <h2 className="max-w-md text-balance text-4xl font-extrabold leading-[1.05] tracking-[-0.04em] xl:text-5xl">
+            <h2 className="max-w-md text-balance text-4xl font-semibold leading-[1.1] tracking-tight xl:text-[2.75rem]">
               From the first quote to the{" "}
-              <span className="bg-gradient-to-r from-indigo-300 via-violet-300 to-emerald-300 bg-clip-text text-transparent">
-                finished job
-              </span>
+              <span className="text-indigo-200">finished job</span>
             </h2>
             <ul className="mt-8 flex flex-col gap-3">
               {POINTS.map((point) => (
                 <li
                   key={point}
-                  className="flex items-center gap-3 text-slate-300"
+                  className="flex items-center gap-3 text-white/85"
                 >
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-400/15 text-emerald-300">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white/15 text-white">
                     <Check className="h-3 w-3" strokeWidth={3} />
                   </span>
                   {point}
@@ -60,9 +60,9 @@ export default function AuthLayout({
 
             {/* Product vignette */}
             <div aria-hidden className="relative mt-12 max-w-sm">
-              <ClientApprovalCard className="relative z-10 rotate-[-2deg]" />
-              <div className="absolute -right-16 -top-8 z-20 flex items-center gap-3 rounded-2xl border border-white/60 bg-white px-3.5 py-3 text-slate-900 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.6)] xl:-right-24">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-600">
+              <ClientApprovalCard className="relative z-10 shadow-pop" />
+              <div className="absolute -right-16 -top-8 z-20 flex items-center gap-3 rounded-2xl border border-white/60 bg-white px-3.5 py-3 text-slate-900 shadow-pop xl:-right-24">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
                   <CircleDollarSign className="h-4 w-4" />
                 </span>
                 <div>
@@ -74,8 +74,8 @@ export default function AuthLayout({
                   </p>
                 </div>
               </div>
-              <div className="absolute -bottom-6 -right-10 z-20 flex items-center gap-3 rounded-2xl border border-white/60 bg-white px-3.5 py-3 text-slate-900 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.6)] xl:-right-16">
-                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-500/15 text-violet-600">
+              <div className="absolute -bottom-6 -right-10 z-20 flex items-center gap-3 rounded-2xl border border-white/60 bg-white px-3.5 py-3 text-slate-900 shadow-pop xl:-right-16">
+                <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
                   <Zap className="h-4 w-4" />
                 </span>
                 <div>
@@ -86,8 +86,8 @@ export default function AuthLayout({
             </div>
           </div>
 
-          <p className="flex items-center gap-2 text-xs text-slate-400">
-            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />
+          <p className="flex items-center gap-2 text-xs text-white/70">
+            <CheckCircle2 className="h-3.5 w-3.5 text-white" />
             Free plan forever. No credit card needed.
           </p>
         </div>
@@ -95,10 +95,6 @@ export default function AuthLayout({
 
       {/* ── Form panel ── */}
       <div className="relative flex flex-1 flex-col">
-        <div
-          aria-hidden
-          className="app-grid-light pointer-events-none absolute inset-x-0 top-0 h-80"
-        />
         <div className="relative flex items-center justify-between px-6 py-5 lg:px-10">
           <NextLink
             href="/"

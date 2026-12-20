@@ -2,7 +2,6 @@ import { Check } from "lucide-react";
 import type { Metadata } from "next";
 import NextLink from "next/link";
 import { notFound } from "next/navigation";
-import { Button } from "@/components/ui/button";
 import { marketingMetadata } from "@/lib/marketing-metadata";
 import { ROADMAP_ITEMS, STATUS_CONFIG, type Status } from "@/lib/roadmap";
 
@@ -59,14 +58,14 @@ export default async function RoadmapItemPage({ params }: PageProps) {
       <div className="mt-8 flex flex-wrap items-center gap-2">
         <Icon aria-hidden className="h-4 w-4 text-muted-foreground" />
         <span
-          className={`rounded-sm border px-1.5 py-0.5 text-xs font-medium ${cfg.badge} ${cfg.text}`}
+          className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${cfg.badge} ${cfg.text}`}
         >
           {cfg.label}
         </span>
         <span className="kicker">{category}</span>
       </div>
 
-      <h1 className="mt-5 text-balance text-[2.5rem] leading-[1.05] sm:text-[3.25rem]">
+      <h1 className="mt-5 text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
         {title}
       </h1>
       <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
@@ -89,8 +88,8 @@ export default async function RoadmapItemPage({ params }: PageProps) {
         </p>
       )}
 
-      <section className="mt-10 border-t border-foreground/25 pt-6">
-        <h2 className="text-[1.75rem] leading-tight">
+      <section className="mt-10 rounded-2xl border border-border bg-card p-6 shadow-card">
+        <h2 className="text-2xl font-semibold tracking-tight">
           {DETAILS_HEADING[status]}
         </h2>
         <ul className="mt-4 border-b border-border">
@@ -115,7 +114,7 @@ export default async function RoadmapItemPage({ params }: PageProps) {
 
       {related.length > 0 ? (
         <section className="mt-12">
-          <h2 className="text-[1.5rem] leading-tight">More in {cfg.label}</h2>
+          <h2 className="text-xl font-semibold">More in {cfg.label}</h2>
           <ul className="mt-4 border-b border-border">
             {related.map((entry) => (
               <li key={entry.slug} className="border-t border-border">
@@ -131,11 +130,16 @@ export default async function RoadmapItemPage({ params }: PageProps) {
         </section>
       ) : null}
 
-      <section className="mt-12 flex flex-col items-start gap-4 rounded-md border border-border bg-sidebar p-6 sm:flex-row sm:items-center sm:justify-between">
-        <p className="font-display text-xl">Have feedback on this?</p>
-        <Button asChild variant="outline">
-          <NextLink href="/contact">Contact us</NextLink>
-        </Button>
+      <section className="mt-12 flex flex-col items-start gap-4 rounded-2xl bg-primary p-6 text-primary-foreground shadow-primary sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <p className="text-xl font-semibold text-white">
+          Have feedback on this?
+        </p>
+        <NextLink
+          href="/contact"
+          className="inline-flex h-10 items-center rounded-lg bg-white px-4 text-sm font-semibold text-primary transition-colors hover:bg-white/90"
+        >
+          Contact us
+        </NextLink>
       </section>
     </article>
   );

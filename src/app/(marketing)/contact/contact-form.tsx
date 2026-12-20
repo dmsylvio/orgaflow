@@ -41,16 +41,16 @@ export function ContactForm() {
 
   if (state.status === "success") {
     return (
-      <div className="flex flex-col items-start gap-3 rounded-md border border-border border-l-2 border-l-primary bg-card p-6">
-        <CheckCircle2 aria-hidden className="h-5 w-5 text-primary" />
-        <h3 className="font-display text-2xl text-foreground">Message sent</h3>
+      <div className="flex flex-col items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-8">
+        <CheckCircle2 aria-hidden className="h-8 w-8 text-emerald-600" />
+        <h3 className="text-xl font-semibold text-foreground">Message sent</h3>
         <p className="max-w-xs text-sm text-muted-foreground">
           We read every message and will get back to you as soon as possible.
         </p>
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="mt-1 text-sm text-foreground underline decoration-foreground/25 underline-offset-4 hover:decoration-foreground"
+          className="mt-1 text-sm font-medium text-primary hover:text-primary/80"
         >
           Send another message
         </button>

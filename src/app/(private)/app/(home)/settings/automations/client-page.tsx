@@ -184,7 +184,7 @@ function NativeSelect({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       className={cn(
-        "h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm text-foreground shadow-xs focus:outline-none focus:ring-1 focus:ring-ring",
+        "h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm text-foreground shadow-xs focus:outline-none focus:ring-1 focus:ring-ring",
         className,
       )}
     >
@@ -199,9 +199,9 @@ function NativeSelect({
 
 const PLACEHOLDERS_HINT = (
   <p className="text-xs text-muted-foreground">
-    Placeholders: <code className="font-mono">{"{{invoice.number}}"}</code>{" "}
-    <code className="font-mono">{"{{estimate.number}}"}</code>{" "}
-    <code className="font-mono">{"{{customer.name}}"}</code>
+    Placeholders: <code className="tabular-nums">{"{{invoice.number}}"}</code>{" "}
+    <code className="tabular-nums">{"{{estimate.number}}"}</code>{" "}
+    <code className="tabular-nums">{"{{customer.name}}"}</code>
   </p>
 );
 

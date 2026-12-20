@@ -1,7 +1,14 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import {
+  CircleDollarSign,
+  FileText,
+  type LucideIcon,
+  Plus,
+  Receipt,
+  Users,
+} from "lucide-react";
 import NextLink from "next/link";
 import type { ReactNode } from "react";
 import {
@@ -114,11 +121,11 @@ const ACTIVITY_VERB: Record<string, Record<string, string>> = {
 };
 
 const ACTIVITY_MARK: Record<string, string> = {
-  APPROVED: "bg-emerald-600",
-  PAID: "bg-emerald-600",
-  payment: "bg-emerald-600",
-  REJECTED: "bg-red-600",
-  OVERDUE: "bg-red-600",
+  APPROVED: "bg-emerald-500",
+  PAID: "bg-emerald-500",
+  payment: "bg-emerald-500",
+  REJECTED: "bg-rose-500",
+  OVERDUE: "bg-rose-500",
   PARTIALLY_PAID: "bg-amber-500",
 };
 
@@ -141,16 +148,18 @@ function Section({
 }) {
   return (
     <section className={cn("app-card flex min-w-0 flex-col", className)}>
-      <header className="flex items-baseline justify-between gap-3 border-b border-border px-4 py-3">
-        <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+      <header className="flex items-center justify-between gap-3 border-b border-border px-5 py-4">
+        <h2 className="text-[0.9375rem] font-semibold text-foreground">
+          {title}
+        </h2>
         <div className="flex items-baseline gap-3 text-xs text-muted-foreground">
           {meta}
           {href ? (
             <NextLink
               href={href}
-              className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
+              className="font-medium text-primary hover:text-primary/80"
             >
-              See all
+              View all
             </NextLink>
           ) : null}
         </div>
@@ -165,10 +174,10 @@ function RowsSkeleton({ rows = 4 }: { rows?: number }) {
     <div className="divide-y divide-border">
       {Array.from({ length: rows }, (_, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: static skeleton
-        <div key={i} className="flex items-center gap-4 px-4 py-3">
-          <div className="app-shimmer h-3 w-16 rounded-sm" />
-          <div className="app-shimmer h-3 flex-1 rounded-sm" />
-          <div className="app-shimmer h-3 w-14 rounded-sm" />
+        <div key={i} className="flex items-center gap-4 px-5 py-3.5">
+          <div className="app-shimmer h-3 w-16 rounded-md" />
+          <div className="app-shimmer h-3 flex-1 rounded-md" />
+          <div className="app-shimmer h-3 w-14 rounded-md" />
         </div>
       ))}
     </div>
@@ -176,7 +185,11 @@ function RowsSkeleton({ rows = 4 }: { rows?: number }) {
 }
 
 function Empty({ children }: { children: ReactNode }) {
-  return <p className="px-4 py-8 text-sm text-muted-foreground">{children}</p>;
+  return (
+    <p className="px-5 py-10 text-center text-sm text-muted-foreground">
+      {children}
+    </p>
+  );
 }
 
 type ChartTooltipProps = {
@@ -188,7 +201,7 @@ type ChartTooltipProps = {
 function ChartTooltip({ active, payload, label }: ChartTooltipProps) {
   if (!active || !payload?.length) return null;
   return (
-    <div className="rounded-sm border border-border bg-card px-2.5 py-1.5 text-xs shadow-sm">
+    <div className="rounded-lg border border-border bg-card px-3 py-2 text-xs shadow-pop">
       <span className="text-muted-foreground">{label}</span>{" "}
       <span className="app-num font-medium text-foreground">
         {usd.format(payload[0].value)}
@@ -220,21 +233,33 @@ export function DashboardClient({ orgName }: { orgName: string | null }) {
   );
   const lastIndex = revenueData.length - 1;
 
-  const figures: { label: string; value?: string; href: string }[] = [
+  const figures: {
+    label: string;
+    value?: string;
+    href: string;
+    Icon: LucideIcon;
+    tint: string;
+  }[] = [
     {
       label: "Open invoices",
       value: stats.data?.openInvoices?.toLocaleString("en-US"),
       href: "/app/invoices",
+      Icon: Receipt,
+      tint: "bg-indigo-50 text-indigo-600",
     },
     {
       label: "Estimates out",
       value: stats.data?.openEstimates?.toLocaleString("en-US"),
       href: "/app/estimates",
+      Icon: FileText,
+      tint: "bg-sky-50 text-sky-600",
     },
     {
       label: "Customers",
       value: stats.data?.customers?.toLocaleString("en-US"),
       href: "/app/customers",
+      Icon: Users,
+      tint: "bg-amber-50 text-amber-600",
     },
     ...(canViewPrices
       ? [
@@ -245,10 +270,16 @@ export function DashboardClient({ orgName }: { orgName: string | null }) {
                 ? usd.format(stats.data.revenueThisMonth ?? 0)
                 : undefined,
             href: "/app/payments",
+            Icon: CircleDollarSign,
+            tint: "bg-emerald-50 text-emerald-600",
           },
         ]
       : []),
   ];
+
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
 
   const today = new Date().toLocaleDateString("en-US", {
     weekday: "long",
@@ -259,17 +290,17 @@ export function DashboardClient({ orgName }: { orgName: string | null }) {
   return (
     <div className="w-full min-w-0">
       <PageHeader
-        title={orgName ?? "Dashboard"}
-        description={today}
+        title={greeting}
+        description={orgName ? `${orgName} · ${today}` : today}
         actions={
           <>
-            <Button asChild size="sm" variant="outline" className="gap-1.5">
+            <Button asChild variant="outline" className="gap-1.5">
               <NextLink href="/app/estimates/create">
                 <Plus />
                 Estimate
               </NextLink>
             </Button>
-            <Button asChild size="sm" className="gap-1.5">
+            <Button asChild className="gap-1.5">
               <NextLink href="/app/invoices/create">
                 <Plus />
                 Invoice
@@ -282,30 +313,42 @@ export function DashboardClient({ orgName }: { orgName: string | null }) {
       {/* ── Figures ──────────────────────────────────────────── */}
       <div
         className={cn(
-          "grid grid-cols-2 gap-px overflow-hidden rounded-md border border-border bg-border",
-          figures.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3",
+          "grid grid-cols-1 gap-4 sm:grid-cols-2",
+          figures.length === 4 ? "xl:grid-cols-4" : "xl:grid-cols-3",
         )}
       >
-        {figures.map(({ label, value, href }) => (
+        {figures.map(({ label, value, href, Icon, tint }) => (
           <NextLink
             key={label}
             href={href}
-            className="bg-card px-4 py-3.5 transition-colors hover:bg-muted/50"
+            className="app-card group flex items-center gap-4 p-5 transition-shadow hover:shadow-card-hover"
           >
-            <p className="text-xs text-muted-foreground">{label}</p>
-            {value === undefined ? (
-              <div className="app-shimmer mt-2 h-6 w-16 rounded-sm" />
-            ) : (
-              <p className="app-num mt-1 text-2xl font-medium text-foreground">
-                {value}
-              </p>
-            )}
+            <span
+              className={cn(
+                "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
+                tint,
+              )}
+            >
+              <Icon aria-hidden className="h-5 w-5" />
+            </span>
+            <span className="min-w-0">
+              <span className="block text-sm text-muted-foreground">
+                {label}
+              </span>
+              {value === undefined ? (
+                <span className="app-shimmer mt-1.5 block h-7 w-16 rounded-lg" />
+              ) : (
+                <span className="app-num mt-0.5 block text-2xl font-semibold text-foreground">
+                  {value}
+                </span>
+              )}
+            </span>
           </NextLink>
         ))}
       </div>
 
       {/* ── Invoices + estimates ─────────────────────────────── */}
-      <div className="mt-4 grid gap-4 xl:grid-cols-2">
+      <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <Section title="Unpaid invoices" href="/app/invoices">
           {pendingInv.isPending ? (
             <RowsSkeleton />
@@ -326,26 +369,29 @@ export function DashboardClient({ orgName }: { orgName: string | null }) {
                 {pendingInv.data.map((i) => {
                   const amount = formatAmount(i.total);
                   return (
-                    <tr key={i.id} className="group">
-                      <td className="w-0 whitespace-nowrap py-2.5 pl-4 pr-3">
+                    <tr
+                      key={i.id}
+                      className="group transition-colors hover:bg-muted/40"
+                    >
+                      <td className="w-0 whitespace-nowrap py-3 pl-5 pr-3">
                         <NextLink
                           href={`/app/invoices/${i.id}`}
-                          className="app-num text-xs text-muted-foreground group-hover:text-foreground"
+                          className="app-num text-xs font-medium text-muted-foreground group-hover:text-primary"
                         >
                           {i.invoiceNumber}
                         </NextLink>
                       </td>
-                      <td className="max-w-0 py-2.5 pr-3">
+                      <td className="max-w-0 py-3 pr-3">
                         <NextLink
                           href={`/app/invoices/${i.id}`}
-                          className="block truncate text-foreground hover:underline"
+                          className="block truncate font-medium text-foreground hover:text-primary"
                         >
                           {i.customerName}
                         </NextLink>
                       </td>
                       <td
                         className={cn(
-                          "hidden w-0 whitespace-nowrap py-2.5 pr-3 text-xs sm:table-cell",
+                          "hidden w-0 whitespace-nowrap py-3 pr-3 text-xs sm:table-cell",
                           i.status === "OVERDUE"
                             ? "text-red-700"
                             : "text-muted-foreground",
@@ -353,10 +399,10 @@ export function DashboardClient({ orgName }: { orgName: string | null }) {
                       >
                         {i.dueDate ? `Due ${formatShortDate(i.dueDate)}` : ""}
                       </td>
-                      <td className="app-num w-0 whitespace-nowrap py-2.5 pr-3 text-right">
+                      <td className="app-num w-0 whitespace-nowrap py-3 pr-3 text-right">
                         {amount}
                       </td>
-                      <td className="w-0 whitespace-nowrap py-2.5 pr-4 text-right">
+                      <td className="w-0 whitespace-nowrap py-3 pr-5 text-right">
                         <StatusTag map={INVOICE_STATUS} status={i.status} />
                       </td>
                     </tr>
@@ -387,30 +433,33 @@ export function DashboardClient({ orgName }: { orgName: string | null }) {
                 {pendingEst.data.map((e) => {
                   const amount = formatAmount(e.total);
                   return (
-                    <tr key={e.id} className="group">
-                      <td className="w-0 whitespace-nowrap py-2.5 pl-4 pr-3">
+                    <tr
+                      key={e.id}
+                      className="group transition-colors hover:bg-muted/40"
+                    >
+                      <td className="w-0 whitespace-nowrap py-3 pl-5 pr-3">
                         <NextLink
                           href={`/app/estimates/${e.id}`}
-                          className="app-num text-xs text-muted-foreground group-hover:text-foreground"
+                          className="app-num text-xs font-medium text-muted-foreground group-hover:text-primary"
                         >
                           {e.estimateNumber}
                         </NextLink>
                       </td>
-                      <td className="max-w-0 py-2.5 pr-3">
+                      <td className="max-w-0 py-3 pr-3">
                         <NextLink
                           href={`/app/estimates/${e.id}`}
-                          className="block truncate text-foreground hover:underline"
+                          className="block truncate font-medium text-foreground hover:text-primary"
                         >
                           {e.customerName}
                         </NextLink>
                       </td>
-                      <td className="hidden w-0 whitespace-nowrap py-2.5 pr-3 text-xs text-muted-foreground sm:table-cell">
+                      <td className="hidden w-0 whitespace-nowrap py-3 pr-3 text-xs text-muted-foreground sm:table-cell">
                         {e.estimateDate ? formatShortDate(e.estimateDate) : ""}
                       </td>
-                      <td className="app-num w-0 whitespace-nowrap py-2.5 pr-3 text-right">
+                      <td className="app-num w-0 whitespace-nowrap py-3 pr-3 text-right">
                         {amount}
                       </td>
-                      <td className="w-0 whitespace-nowrap py-2.5 pr-4 text-right">
+                      <td className="w-0 whitespace-nowrap py-3 pr-5 text-right">
                         <StatusTag map={ESTIMATE_STATUS} status={e.status} />
                       </td>
                     </tr>
@@ -425,7 +474,7 @@ export function DashboardClient({ orgName }: { orgName: string | null }) {
       {/* ── Collections + activity ───────────────────────────── */}
       <div
         className={cn(
-          "mt-4 grid gap-4",
+          "mt-6 grid gap-6",
           canViewPrices && "xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]",
         )}
       >
@@ -441,11 +490,11 @@ export function DashboardClient({ orgName }: { orgName: string | null }) {
               </span>
             }
           >
-            <div className="px-2 pb-2 pt-4">
+            <div className="px-3 pb-3 pt-5">
               {revenue.isPending ? (
-                <div className="app-shimmer mx-2 h-[220px] rounded-sm" />
+                <div className="app-shimmer mx-2 h-[240px] rounded-lg" />
               ) : (
-                <ResponsiveContainer width="100%" height={220}>
+                <ResponsiveContainer width="100%" height={240}>
                   <BarChart
                     data={revenueData}
                     margin={{ top: 4, right: 8, left: 0, bottom: 0 }}
@@ -471,7 +520,6 @@ export function DashboardClient({ orgName }: { orgName: string | null }) {
                       tick={{
                         fontSize: 11,
                         fill: "hsl(var(--muted-foreground))",
-                        fontFamily: "var(--font-mono)",
                       }}
                       axisLine={false}
                       tickLine={false}
@@ -481,14 +529,14 @@ export function DashboardClient({ orgName }: { orgName: string | null }) {
                       content={<ChartTooltip />}
                       cursor={{ fill: "hsl(var(--muted))" }}
                     />
-                    <Bar dataKey="revenue" radius={[2, 2, 0, 0]}>
+                    <Bar dataKey="revenue" radius={[6, 6, 0, 0]}>
                       {revenueData.map((point, index) => (
                         <Cell
                           key={point.month}
                           fill={
                             index === lastIndex
                               ? "hsl(var(--primary))"
-                              : "hsl(var(--primary) / 0.32)"
+                              : "hsl(var(--primary) / 0.18)"
                           }
                         />
                       ))}
@@ -513,17 +561,17 @@ export function DashboardClient({ orgName }: { orgName: string | null }) {
                 const mark =
                   ACTIVITY_MARK[
                     item.type === "payment" ? "payment" : (item.status ?? "")
-                  ] ?? "bg-stone-400";
+                  ] ?? "bg-slate-400";
                 return (
                   <li key={item.id}>
                     <NextLink
                       href={item.href}
-                      className="flex items-baseline gap-3 px-4 py-2.5 text-sm transition-colors hover:bg-muted/50"
+                      className="flex items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-muted/40"
                     >
                       <span
                         aria-hidden
                         className={cn(
-                          "h-1.5 w-1.5 shrink-0 -translate-y-0.5 rounded-[1px]",
+                          "h-2 w-2 shrink-0 rounded-full ring-4 ring-muted",
                           mark,
                         )}
                       />

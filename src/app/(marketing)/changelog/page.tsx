@@ -802,21 +802,23 @@ export default function ChangelogPage() {
                 <div key={version} className="relative flex gap-6">
                   {/* Timeline dot */}
                   <div className="hidden shrink-0 sm:block">
-                    <div className="ml-1.5 mt-2 h-2.5 w-2.5 rounded-[2px] border border-foreground/40 bg-background" />
+                    <div className="mt-1 flex h-6 w-6 items-center justify-center rounded-full bg-accent ring-4 ring-background">
+                      <div className="h-2 w-2 rounded-full bg-primary" />
+                    </div>
                   </div>
 
                   <div className="min-w-0 flex-1">
                     {/* Header */}
                     <div className="mb-4 flex flex-wrap items-center gap-3">
-                      <h2 className="text-[1.625rem] leading-none text-foreground">
+                      <h2 className="text-2xl font-semibold leading-none text-foreground">
                         v{version}
                       </h2>
                       <span
-                        className={`rounded-sm border px-1.5 py-0.5 text-xs font-medium ${badgeCfg.bg} ${badgeCfg.text} ${badgeCfg.border}`}
+                        className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${badgeCfg.bg} ${badgeCfg.text} ${badgeCfg.border}`}
                       >
                         {badgeCfg.label}
                       </span>
-                      <span className="ml-auto font-mono text-xs text-muted-foreground">
+                      <span className="ml-auto text-xs font-medium text-muted-foreground">
                         {date}
                       </span>
                     </div>
@@ -832,7 +834,7 @@ export default function ChangelogPage() {
                         return (
                           <div key={text} className="flex items-start gap-3">
                             <span
-                              className={`mt-[3px] w-[4.75rem] shrink-0 rounded-sm border px-1.5 py-0.5 text-center text-xs font-medium ${typeCfg.bg} ${typeCfg.text} ${typeCfg.border}`}
+                              className={`mt-[3px] w-[4.75rem] shrink-0 rounded-full border px-2 py-0.5 text-center text-xs font-medium ${typeCfg.bg} ${typeCfg.text} ${typeCfg.border}`}
                             >
                               {typeCfg.label}
                             </span>
@@ -854,7 +856,7 @@ export default function ChangelogPage() {
       {/* CTA */}
       <section className="border-t border-border bg-muted/40 py-20 text-center">
         <div className="mx-auto max-w-xl px-6">
-          <h2 className="mb-3 text-[1.75rem] leading-tight text-foreground">
+          <h2 className="mb-3 text-2xl font-semibold tracking-tight text-foreground">
             Want to know what's coming?
           </h2>
           <p className="mb-8 text-muted-foreground">

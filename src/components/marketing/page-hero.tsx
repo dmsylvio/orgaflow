@@ -14,14 +14,16 @@ export function PageHero({
   note?: ReactNode;
 }) {
   return (
-    <section className="border-b border-border">
-      <div className="mx-auto max-w-6xl px-6 pb-12 pt-14 sm:pb-16 sm:pt-20">
-        {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-        <h1 className="mt-4 max-w-4xl text-balance text-[clamp(2.5rem,5.5vw,4.25rem)] leading-[1.02] text-foreground">
+    <section className="relative overflow-hidden border-b border-border bg-gradient-to-b from-accent/70 to-background">
+      <div className="mx-auto max-w-4xl px-6 pb-14 pt-16 text-center sm:pb-20 sm:pt-24">
+        {eyebrow ? (
+          <Eyebrow className="bg-card shadow-card">{eyebrow}</Eyebrow>
+        ) : null}
+        <h1 className="mx-auto mt-5 max-w-3xl text-balance text-4xl font-semibold leading-[1.1] tracking-tight text-foreground sm:text-5xl lg:text-[3.5rem]">
           {title}
         </h1>
         {children ? (
-          <p className="mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
+          <p className="mx-auto mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
             {children}
           </p>
         ) : null}

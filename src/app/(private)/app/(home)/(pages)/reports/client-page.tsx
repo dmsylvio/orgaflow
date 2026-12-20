@@ -171,7 +171,7 @@ export function ReportsClientPage() {
               key={p}
               type="button"
               onClick={() => setPeriod(p)}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                 period === p
                   ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
@@ -276,11 +276,11 @@ export function ReportsClientPage() {
               {/* Legend */}
               <div className="mt-3 flex gap-4">
                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#6366f1]" />
+                  <span className="h-2.5 w-2.5 rounded-md bg-[#6366f1]" />
                   Revenue
                 </div>
                 <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#f59e0b]" />
+                  <span className="h-2.5 w-2.5 rounded-md bg-[#f59e0b]" />
                   Expenses
                 </div>
               </div>

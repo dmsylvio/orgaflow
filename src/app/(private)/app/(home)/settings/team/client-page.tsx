@@ -236,7 +236,7 @@ export default function TeamSettingsPage() {
                 <Input
                   readOnly
                   value={latestInvitationUrl}
-                  className="font-mono text-xs"
+                  className="tabular-nums text-xs"
                 />
                 <Button
                   type="button"
@@ -409,7 +409,7 @@ export default function TeamSettingsPage() {
                         <Input
                           readOnly
                           value={invitation.invitationUrl}
-                          className="font-mono text-xs"
+                          className="tabular-nums text-xs"
                         />
                         <Button
                           type="button"

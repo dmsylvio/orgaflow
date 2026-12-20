@@ -92,67 +92,66 @@ export function FeatureTour() {
   };
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-12">
-      <div
-        role="tablist"
-        aria-label="Orgaflow features"
-        aria-orientation="vertical"
-        className="-mx-6 flex gap-5 overflow-x-auto border-b border-border px-6 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:gap-0 lg:overflow-visible lg:border-b-0 lg:border-l lg:px-0"
-      >
-        {TABS.map(({ id, label }, i) => {
-          const selected = i === active;
-          return (
-            <button
-              key={id}
-              id={`tour-tab-${id}`}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              aria-controls={`tour-panel-${id}`}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => setActive(i)}
-              onKeyDown={(event) => {
-                if (event.key === "ArrowDown" || event.key === "ArrowRight") {
-                  event.preventDefault();
-                  move(i, 1);
-                } else if (
-                  event.key === "ArrowUp" ||
-                  event.key === "ArrowLeft"
-                ) {
-                  event.preventDefault();
-                  move(i, -1);
-                }
-              }}
-              className={cn(
-                "-mb-px shrink-0 border-b-2 py-3 text-left text-[0.9375rem] transition-colors lg:-mb-0 lg:-ml-px lg:border-b-0 lg:border-l-2 lg:py-2.5 lg:pl-4",
-                selected
-                  ? "border-primary text-foreground"
-                  : "border-transparent text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <span className="mr-3 hidden font-mono text-xs text-muted-foreground lg:inline">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              {label}
-            </button>
-          );
-        })}
+    <div>
+      <div className="flex justify-center">
+        <div
+          role="tablist"
+          aria-label="Orgaflow features"
+          aria-orientation="horizontal"
+          className="flex max-w-full gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1 shadow-card [scrollbar-width:none]"
+        >
+          {TABS.map(({ id, label }, i) => {
+            const selected = i === active;
+            return (
+              <button
+                key={id}
+                id={`tour-tab-${id}`}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-controls={`tour-panel-${id}`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => setActive(i)}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+                    event.preventDefault();
+                    move(i, 1);
+                  } else if (
+                    event.key === "ArrowUp" ||
+                    event.key === "ArrowLeft"
+                  ) {
+                    event.preventDefault();
+                    move(i, -1);
+                  }
+                }}
+                className={cn(
+                  "shrink-0 rounded-lg px-4 py-2 text-sm font-medium transition-all",
+                  selected
+                    ? "bg-primary text-primary-foreground shadow-sm"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
+                )}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       <div
         id={`tour-panel-${tab.id}`}
         role="tabpanel"
         aria-labelledby={`tour-tab-${tab.id}`}
-        className="min-w-0"
+        className="mt-10 min-w-0"
       >
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-          <h3 className="font-display text-2xl leading-tight text-foreground sm:text-[1.75rem]">
+        <div className="mx-auto max-w-2xl text-center">
+          <p className="text-xs font-semibold text-primary">{tab.plan}</p>
+          <h3 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">
             {tab.title}
           </h3>
-          <p className="kicker">{tab.plan}</p>
+          <p className="mt-2 text-muted-foreground">{tab.body}</p>
         </div>
-        <p className="mt-2 max-w-2xl text-muted-foreground">{tab.body}</p>
-        <div className="mt-6">
+        <div className="mx-auto mt-8 max-w-5xl">
           <BrowserFrame>{tab.view}</BrowserFrame>
         </div>
       </div>

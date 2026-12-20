@@ -11,8 +11,8 @@ import { cn } from "@/lib/utils";
 function CellValue({ value, highlight }: { value: Cell; highlight: boolean }) {
   if (value === true) {
     return (
-      <span className="inline-flex text-primary">
-        <Check aria-hidden className="h-4 w-4" strokeWidth={2.5} />
+      <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+        <Check aria-hidden className="h-3 w-3" strokeWidth={3} />
         <span className="sr-only">Yes</span>
       </span>
     );
@@ -50,14 +50,14 @@ export function ComparisonTable({
 }) {
   return (
     <div>
-      <div className="relative -mx-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+      <div className="relative overflow-x-auto rounded-2xl border border-border bg-card shadow-card">
         <table className="w-full min-w-[640px] border-separate border-spacing-0 text-left">
           <caption className="sr-only">{caption}</caption>
           <thead>
             <tr>
               <th
                 scope="col"
-                className="w-[32%] border-b border-foreground/25 pb-3 pr-4 align-bottom text-sm font-normal text-muted-foreground"
+                className="w-[32%] border-b border-border bg-muted/40 py-4 pl-5 pr-4 align-bottom text-sm font-medium text-muted-foreground"
               >
                 Feature
               </th>
@@ -68,12 +68,12 @@ export function ComparisonTable({
                     key={vendor}
                     scope="col"
                     className={cn(
-                      "border-b border-foreground/25 px-4 pb-3 pt-3 align-bottom text-sm font-semibold",
-                      us && "border-t-2 border-t-primary bg-accent/60",
+                      "border-b border-border bg-muted/40 px-4 py-4 align-bottom text-sm font-semibold",
+                      us && "!bg-primary text-primary-foreground",
                     )}
                   >
                     {us ? (
-                      <span className="kicker mb-1 block !text-accent-foreground">
+                      <span className="mb-1 block text-[0.6875rem] font-medium text-primary-foreground/75">
                         Best for client work
                       </span>
                     ) : null}
@@ -90,7 +90,10 @@ export function ComparisonTable({
                 <tr key={row.feature}>
                   <th
                     scope="row"
-                    className="border-b border-border py-3.5 pr-4 align-top text-sm font-medium text-foreground"
+                    className={cn(
+                      "py-3.5 pl-5 pr-4 align-top text-sm font-medium text-foreground",
+                      !last && "border-b border-border",
+                    )}
                   >
                     {row.feature}
                     {row.hint ? (
@@ -105,9 +108,9 @@ export function ComparisonTable({
                       <td
                         key={vendor}
                         className={cn(
-                          "border-b border-border px-4 py-3.5 align-top",
-                          us && "bg-accent/60",
-                          last && "border-b-foreground/25",
+                          "px-4 py-3.5 align-top",
+                          !last && "border-b border-border",
+                          us && "bg-accent/50",
                         )}
                       >
                         <CellValue value={row.values[vendor]} highlight={us} />

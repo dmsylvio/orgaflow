@@ -59,9 +59,12 @@ export default function RoadmapPage() {
             const items = ROADMAP_ITEMS.filter((i) => i.status === status);
 
             return (
-              <div key={status}>
+              <div
+                key={status}
+                className="rounded-2xl border border-border bg-muted/50 p-3"
+              >
                 {/* Column header */}
-                <div className="mb-4 flex items-center gap-2">
+                <div className="mb-3 flex items-center gap-2 px-1 pt-1">
                   <span className={`h-2.5 w-2.5 rounded-full ${cfg.dot}`} />
                   <h2 className="font-semibold text-foreground">{title}</h2>
                   <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">
@@ -87,12 +90,12 @@ export default function RoadmapPage() {
                         <NextLink
                           key={id}
                           href={`/roadmap/${slug}`}
-                          className="block rounded-md border border-border bg-card p-4 transition-colors hover:border-foreground/30"
+                          className="block rounded-xl border border-border bg-card p-4 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card-hover"
                         >
                           {/* Top row */}
                           <div className="mb-2 flex items-start justify-between gap-3">
-                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-muted">
-                              <Icon className="h-3.5 w-3.5 text-muted-foreground" />
+                            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent">
+                              <Icon className="h-4 w-4 text-primary" />
                             </div>
                             <span
                               className={`mt-0.5 rounded-full border px-2.5 py-0.5 text-xs font-medium ${cfg.badge} ${cfg.text}`}
@@ -131,9 +134,9 @@ export default function RoadmapPage() {
       </section>
 
       {/* Feedback CTA */}
-      <section className="border-t border-border bg-muted/40 py-20 text-center">
+      <section className="bg-muted/50 py-20 text-center">
         <div className="mx-auto max-w-2xl px-6">
-          <h2 className="mb-3 text-[1.75rem] leading-tight text-foreground">
+          <h2 className="mb-3 text-2xl font-semibold tracking-tight text-foreground">
             Missing something?
           </h2>
           <p className="mb-8 text-muted-foreground">

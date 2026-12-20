@@ -74,7 +74,7 @@ function TypeSelect({
       id={id}
       value={value}
       onChange={(e) => onChange(e.target.value as NoteType)}
-      className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm text-foreground shadow-xs focus:outline-none focus:ring-1 focus:ring-ring"
+      className="h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm text-foreground shadow-xs focus:outline-none focus:ring-1 focus:ring-ring"
     >
       {NOTE_TYPES.map((t) => (
         <option key={t} value={t}>

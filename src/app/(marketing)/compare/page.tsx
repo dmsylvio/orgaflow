@@ -34,35 +34,30 @@ export default function ComparePage() {
         </Reveal>
       </section>
 
-      <section className="border-t border-border">
-        <div className="mx-auto max-w-6xl px-6 pb-24 pt-20">
-          <h2 className="text-[2.25rem] leading-[1.08] sm:text-[2.75rem]">
+      <section className="bg-muted/50">
+        <div className="mx-auto max-w-6xl px-6 py-20 sm:py-24">
+          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             Head-to-head comparisons
           </h2>
-          <ul className="mt-10 grid md:grid-cols-3">
+          <ul className="mt-10 grid gap-5 md:grid-cols-3">
             {COMPETITORS.map(({ slug, name, category, summary }, i) => (
-              <Reveal
-                as="li"
-                key={slug}
-                delay={i * 60}
-                className={i > 0 ? "md:border-l md:border-border" : undefined}
-              >
+              <Reveal as="li" key={slug} delay={i * 60}>
                 <NextLink
                   href={`/compare/${slug}`}
-                  className={`group flex h-full flex-col border-t border-foreground/25 py-6 transition-colors hover:bg-muted/40 ${i === 0 ? "md:pr-6" : "md:px-6"}`}
+                  className="group flex h-full flex-col rounded-2xl border border-border bg-card p-6 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-card-hover"
                 >
                   <p className="kicker">{category}</p>
-                  <h3 className="mt-2 font-display text-2xl">
+                  <h3 className="mt-2 text-xl font-semibold">
                     Orgaflow vs {name}
                   </h3>
                   <p className="mt-3 line-clamp-4 flex-1 text-sm leading-relaxed text-muted-foreground">
                     {summary}
                   </p>
-                  <span className="mt-6 inline-flex items-center gap-1.5 text-[0.9375rem] underline decoration-foreground/25 underline-offset-4 group-hover:decoration-foreground">
+                  <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
                     Read comparison
                     <ArrowRight
                       aria-hidden
-                      className="h-3.5 w-3.5 text-primary transition-transform group-hover:translate-x-0.5"
+                      className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
                     />
                   </span>
                 </NextLink>

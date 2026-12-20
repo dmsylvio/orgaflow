@@ -115,7 +115,9 @@ export function JobTicket() {
             </div>
             <div className="mt-auto flex items-baseline justify-between pt-5">
               <span className="text-sm font-semibold">Total</span>
-              <span className="font-mono text-2xl tabular-nums">$860.00</span>
+              <span className="tabular-nums text-2xl tabular-nums">
+                $860.00
+              </span>
             </div>
           </div>
         )}

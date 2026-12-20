@@ -41,7 +41,7 @@ type InvoiceActionsDropdownProps = {
 };
 
 const menuItemClassName = cn(
-  "group flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-foreground",
+  "group flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground",
   "transition-colors hover:bg-accent hover:text-accent-foreground",
   "focus:outline-none focus-visible:ring-2 focus-visible:ring-ring",
   "disabled:pointer-events-none disabled:opacity-50",
@@ -88,7 +88,7 @@ export function InvoiceActionsDropdown({
             align="end"
             sideOffset={6}
             className={cn(
-              "z-50 w-60 overflow-hidden rounded-md border border-border bg-card text-card-foreground shadow-md",
+              "z-50 w-60 overflow-hidden rounded-lg border border-border bg-card text-card-foreground shadow-md",
               "data-[state=open]:animate-in data-[state=closed]:animate-out",
               "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
               "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",

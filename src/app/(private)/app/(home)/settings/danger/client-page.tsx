@@ -105,7 +105,7 @@ export default function DangerZonePage() {
               <br />
               <br />
               Type{" "}
-              <span className="font-mono font-semibold text-foreground">
+              <span className="tabular-nums font-semibold text-foreground">
                 confirm
               </span>{" "}
               below to proceed.

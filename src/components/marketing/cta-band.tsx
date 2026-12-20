@@ -3,7 +3,7 @@ import NextLink from "next/link";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-/** The main call to action: a solid green button. */
+/** The main call to action: a solid indigo button. */
 export function PrimaryCta({
   href = "/register",
   children = "Start free",
@@ -17,7 +17,7 @@ export function PrimaryCta({
     <NextLink
       href={href}
       className={cn(
-        "group inline-flex h-11 items-center justify-center gap-2 rounded-md bg-primary px-5 text-[0.9375rem] font-medium text-primary-foreground transition-colors hover:bg-primary/90",
+        "group inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-primary px-6 text-[0.9375rem] font-medium text-primary-foreground shadow-primary transition-all hover:-translate-y-px hover:bg-primary/90",
         className,
       )}
     >
@@ -44,7 +44,7 @@ export function SecondaryCta({
     <NextLink
       href={href}
       className={cn(
-        "inline-flex h-11 items-center justify-center rounded-md border border-input bg-card px-5 text-[0.9375rem] font-medium text-foreground transition-colors hover:border-foreground/30",
+        "inline-flex h-12 items-center justify-center rounded-xl border border-border bg-card px-6 text-[0.9375rem] font-medium text-foreground shadow-card transition-all hover:-translate-y-px hover:border-foreground/20",
         className,
       )}
     >
@@ -61,17 +61,35 @@ export function CtaBand({
   body?: string;
 }) {
   return (
-    <section className="border-t border-border">
-      <div className="mx-auto grid max-w-6xl gap-8 px-6 py-20 sm:py-24 md:grid-cols-[1fr_auto] md:items-end">
-        <div>
-          <h2 className="max-w-2xl text-balance text-[2.5rem] leading-[1.05] sm:text-[3.25rem]">
+    <section className="px-4 py-20 sm:px-6 sm:py-24">
+      <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl bg-primary px-6 py-14 text-center shadow-primary sm:px-12 sm:py-20">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_80%_at_50%_0%,rgb(255_255_255/0.18),transparent)]"
+        />
+        <div className="relative">
+          <h2 className="mx-auto max-w-2xl text-balance text-3xl font-semibold tracking-tight text-white sm:text-[2.75rem] sm:leading-tight">
             {title}
           </h2>
-          <p className="mt-4 text-lg text-muted-foreground">{body}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <PrimaryCta />
-          <SecondaryCta href="/contact">Talk to the founder</SecondaryCta>
+          <p className="mt-4 text-lg text-white/80">{body}</p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <NextLink
+              href="/register"
+              className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 text-[0.9375rem] font-semibold text-primary shadow-card transition-all hover:-translate-y-px"
+            >
+              Start free
+              <ArrowRight
+                aria-hidden
+                className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+              />
+            </NextLink>
+            <NextLink
+              href="/contact"
+              className="inline-flex h-12 items-center justify-center rounded-xl border border-white/30 px-6 text-[0.9375rem] font-medium text-white transition-colors hover:bg-white/10"
+            >
+              Talk to the founder
+            </NextLink>
+          </div>
         </div>
       </div>
     </section>
@@ -89,12 +107,12 @@ export function TextLink({
   return (
     <NextLink
       href={href}
-      className="group inline-flex items-center gap-1.5 text-[0.9375rem] text-foreground underline decoration-foreground/25 underline-offset-4 transition-colors hover:decoration-foreground"
+      className="group inline-flex items-center gap-1.5 text-[0.9375rem] font-medium text-primary transition-colors hover:text-primary/80"
     >
       {children}
       <ArrowRight
         aria-hidden
-        className="h-3.5 w-3.5 text-primary transition-transform group-hover:translate-x-0.5"
+        className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
       />
     </NextLink>
   );

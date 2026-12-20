@@ -1,4 +1,5 @@
 import { and, eq } from "drizzle-orm";
+import { ChevronsUpDown, Sparkles } from "lucide-react";
 import { cookies } from "next/headers";
 import NextLink from "next/link";
 import { redirect } from "next/navigation";
@@ -96,36 +97,58 @@ export default async function AppHomeLayout({
   const plan = sub?.plan ?? member.plan ?? null;
   const planLabel = plan ? (PLAN_LABELS[plan] ?? plan) : null;
 
+  const orgInitial = member.orgName.trim().charAt(0).toUpperCase() || "O";
+
   const sidebar = (
     <>
-      <div className="shrink-0 px-4 pb-3 pt-4">
+      <div className="shrink-0 px-5 pb-4 pt-5">
         <NextLink href="/app" aria-label="Dashboard" className="inline-block">
-          <MainLogo className="h-auto w-[5.75rem] fill-foreground" />
+          <MainLogo className="h-auto w-[6.25rem] fill-foreground" />
         </NextLink>
-        <div className="mt-4 border-t border-sidebar-border pt-3">
-          <p className="truncate text-sm font-medium text-foreground">
-            {member.orgName}
-          </p>
-          {planLabel ? (
-            <p className="text-xs text-muted-foreground">
-              {planLabel} plan
-              {plan === "starter" ? (
-                <>
-                  {" · "}
-                  <NextLink
-                    href="/app/settings/billing"
-                    className="text-primary underline-offset-2 hover:underline"
-                  >
-                    Upgrade
-                  </NextLink>
-                </>
-              ) : null}
-            </p>
-          ) : null}
-        </div>
+      </div>
+      <div className="shrink-0 px-3 pb-3">
+        <NextLink
+          href={appPaths.workspace}
+          className="flex items-center gap-3 rounded-xl border border-sidebar-border bg-card p-2.5 shadow-card transition-colors hover:border-primary/30"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground">
+            {orgInitial}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold text-foreground">
+              {member.orgName}
+            </span>
+            {planLabel ? (
+              <span className="block truncate text-xs text-muted-foreground">
+                {planLabel} plan
+              </span>
+            ) : null}
+          </span>
+          <ChevronsUpDown
+            aria-hidden
+            className="h-4 w-4 shrink-0 text-muted-foreground"
+          />
+        </NextLink>
       </div>
       <MainNav />
-      <div className="shrink-0 border-t border-sidebar-border p-2">
+      {plan === "starter" ? (
+        <div className="mx-3 mb-3 shrink-0 rounded-xl bg-accent p-4">
+          <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+            <Sparkles aria-hidden className="h-4 w-4 text-primary" />
+            Upgrade to Growth
+          </p>
+          <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+            Unlimited documents, the task board and your own branding.
+          </p>
+          <NextLink
+            href="/app/settings/billing"
+            className="mt-3 inline-flex h-8 w-full items-center justify-center rounded-lg bg-primary text-xs font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+          >
+            See plans
+          </NextLink>
+        </div>
+      ) : null}
+      <div className="shrink-0 border-t border-sidebar-border p-3">
         <UserMenu />
       </div>
     </>
@@ -135,12 +158,12 @@ export default async function AppHomeLayout({
   // styles.css), so mobile browser bars never hide the bottom of a page.
   return (
     <div className="app-ui app-frame flex h-dvh overflow-hidden bg-background text-foreground">
-      <aside className="hidden w-60 shrink-0 flex-col overflow-hidden border-r border-sidebar-border bg-sidebar md:flex">
+      <aside className="hidden w-64 shrink-0 flex-col overflow-hidden border-r border-sidebar-border bg-sidebar md:flex">
         {sidebar}
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="relative z-30 flex h-12 shrink-0 items-center gap-3 border-b border-border bg-background px-3 md:px-6">
+        <header className="relative z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-card px-4 md:px-8">
           <MobileNav>{sidebar}</MobileNav>
           <Breadcrumb />
           <div className="ml-auto flex items-center gap-2">

@@ -1,14 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
 import { getAppBaseUrl } from "@/lib/base-url";
-import { appFont, displayFont, monoFont, uiFont } from "@/lib/fonts";
+import { appFont } from "@/lib/fonts";
 import { TRPCReactProvider } from "@/trpc/client";
 import "@/styles/styles.css";
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F8F9FC" },
-    { media: "(prefers-color-scheme: dark)", color: "#070A1A" },
+    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: dark)", color: "#0B0B1A" },
   ],
 };
 
@@ -77,7 +77,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${appFont.variable} ${uiFont.variable} ${monoFont.variable} ${displayFont.variable} h-full`}
+      className={`${appFont.variable} h-full`}
       suppressHydrationWarning
     >
       <body className="h-full">

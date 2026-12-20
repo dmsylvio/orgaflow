@@ -34,7 +34,7 @@ export function MobileNav({ children }: { children: ReactNode }) {
         aria-label="Open menu"
         aria-expanded={open}
         onClick={() => setOpen(true)}
-        className="flex h-8 w-8 items-center justify-center rounded-sm text-muted-foreground hover:bg-muted hover:text-foreground md:hidden"
+        className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground md:hidden"
       >
         <Menu className="h-[18px] w-[18px]" />
       </button>
@@ -43,19 +43,19 @@ export function MobileNav({ children }: { children: ReactNode }) {
         <div className="fixed inset-0 z-50 md:hidden">
           <div
             aria-hidden="true"
-            className="ui-fade absolute inset-0 bg-stone-950/30"
+            className="ui-fade absolute inset-0 bg-slate-950/40 backdrop-blur-[2px]"
             data-state="open"
             onClick={() => setOpen(false)}
           />
           <aside
             aria-label="Menu"
-            className="absolute inset-y-0 left-0 flex w-64 flex-col border-r border-sidebar-border bg-sidebar"
+            className="absolute inset-y-0 left-0 flex w-72 flex-col border-r border-sidebar-border bg-sidebar shadow-pop"
           >
             <button
               type="button"
               aria-label="Close menu"
               onClick={() => setOpen(false)}
-              className="absolute right-2 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-sm text-muted-foreground hover:bg-black/[0.04] hover:text-foreground"
+              className="absolute right-2 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
             >
               <X className="h-4 w-4" />
             </button>

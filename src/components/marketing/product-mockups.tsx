@@ -1,7 +1,7 @@
 /**
  * Illustrations of the Orgaflow panel, drawn with HTML/SVG instead of
  * screenshots so they stay sharp, light, and in step with the real UI
- * (same paper/ink tokens, same sidebar, same status tags).
+ * (same tokens, same sidebar, same status pills).
  * Sample data only. Every mockup is decorative (aria-hidden); the caller
  * describes it in text.
  */
@@ -39,17 +39,17 @@ export function BrowserFrame({
     <div
       aria-hidden
       className={cn(
-        "overflow-hidden rounded-lg border border-foreground/15 bg-card shadow-[0_24px_48px_-24px_rgba(28,25,23,0.28)]",
+        "overflow-hidden rounded-2xl border border-border bg-card shadow-[0_32px_64px_-24px_rgb(49_46_129/0.28),0_0_0_1px_rgb(16_24_40/0.02)]",
         className,
       )}
     >
-      <div className="flex items-center gap-3 border-b border-border bg-sidebar px-3 py-2">
+      <div className="flex items-center gap-3 border-b border-border bg-muted/60 px-4 py-2.5">
         <div className="flex gap-1.5">
-          <span className="h-2 w-2 rounded-full bg-foreground/15" />
-          <span className="h-2 w-2 rounded-full bg-foreground/15" />
-          <span className="h-2 w-2 rounded-full bg-foreground/15" />
+          <span className="h-2.5 w-2.5 rounded-full bg-rose-300" />
+          <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
         </div>
-        <div className="mx-auto w-full max-w-[14rem] rounded-sm bg-card px-2 py-0.5 text-center font-mono text-[10px] text-muted-foreground">
+        <div className="mx-auto w-full max-w-[14rem] rounded-md bg-card px-2 py-0.5 text-center text-[10px] text-muted-foreground">
           {url}
         </div>
         <div className="w-8" />
@@ -100,9 +100,9 @@ function AppSidebar({ active }: { active: string }) {
             ) : null}
             <span
               className={cn(
-                "flex items-center gap-2 rounded-[3px] px-1.5 py-[5px] text-[10.5px]",
+                "flex items-center gap-2 rounded-md px-1.5 py-[5px] text-[10.5px]",
                 label === active
-                  ? "bg-card font-medium text-foreground shadow-[0_0_0_1px_hsl(var(--sidebar-border))]"
+                  ? "bg-accent font-medium text-accent-foreground"
                   : "text-sidebar-foreground",
               )}
             >
@@ -139,15 +139,15 @@ export function MockFrame({
       <div className="min-w-0 flex-1">
         <div className="flex h-8 items-center justify-between border-b border-border px-4">
           <span className="text-[10.5px] font-medium">{active}</span>
-          <span className="hidden items-center gap-1.5 rounded-[3px] border border-border bg-card px-1.5 py-0.5 text-[9.5px] text-muted-foreground sm:flex">
+          <span className="hidden items-center gap-1.5 rounded-md border border-border bg-card px-1.5 py-0.5 text-[9.5px] text-muted-foreground sm:flex">
             <Search className="h-2.5 w-2.5" />
             Jump to…
-            <span className="ml-4 font-mono">⌘K</span>
+            <span className="ml-4 tabular-nums">⌘K</span>
           </span>
         </div>
         <div className="p-4">
-          <div className="mb-3 border-b border-border pb-2.5">
-            <p className="font-display text-[15px] leading-tight text-foreground">
+          <div className="mb-3">
+            <p className="text-[15px] font-semibold leading-tight text-foreground">
               {title}
             </p>
             <p className="text-[10px] text-muted-foreground">{subtitle}</p>
@@ -164,24 +164,29 @@ export function MockFrame({
 /* ------------------------------------------------------------------ */
 
 const STATUS_STYLES = {
-  Paid: "bg-emerald-50 text-emerald-800 [--dot:theme(colors.emerald.600)]",
-  Approved: "bg-emerald-50 text-emerald-800 [--dot:theme(colors.emerald.600)]",
-  Viewed: "bg-cyan-50 text-cyan-800 [--dot:theme(colors.cyan.600)]",
-  Sent: "bg-blue-50 text-blue-800 [--dot:theme(colors.blue.600)]",
-  Overdue: "bg-red-50 text-red-800 [--dot:theme(colors.red.600)]",
-  Draft: "bg-stone-100 text-stone-600 [--dot:theme(colors.stone.400)]",
-  Partial: "bg-amber-50 text-amber-800 [--dot:theme(colors.amber.500)]",
+  Paid: "bg-emerald-50 text-emerald-700 ring-emerald-200 [--dot:theme(colors.emerald.500)]",
+  Approved:
+    "bg-emerald-50 text-emerald-700 ring-emerald-200 [--dot:theme(colors.emerald.500)]",
+  Viewed:
+    "bg-violet-50 text-violet-700 ring-violet-200 [--dot:theme(colors.violet.500)]",
+  Sent: "bg-blue-50 text-blue-700 ring-blue-200 [--dot:theme(colors.blue.500)]",
+  Overdue:
+    "bg-rose-50 text-rose-700 ring-rose-200 [--dot:theme(colors.rose.500)]",
+  Draft:
+    "bg-slate-50 text-slate-600 ring-slate-200 [--dot:theme(colors.slate.400)]",
+  Partial:
+    "bg-amber-50 text-amber-700 ring-amber-200 [--dot:theme(colors.amber.500)]",
 } as const;
 
 export function StatusPill({ status }: { status: keyof typeof STATUS_STYLES }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 whitespace-nowrap rounded-[2px] px-1 py-px text-[9.5px] font-medium",
+        "inline-flex items-center gap-1 whitespace-nowrap rounded-full px-1.5 py-px text-[9.5px] font-medium ring-1 ring-inset",
         STATUS_STYLES[status],
       )}
     >
-      <span className="h-1 w-1 rounded-[1px] bg-[var(--dot)]" />
+      <span className="h-1 w-1 rounded-full bg-[var(--dot)]" />
       {status}
     </span>
   );
@@ -196,7 +201,10 @@ function Card({
 }) {
   return (
     <div
-      className={cn("rounded-[4px] border border-border bg-card", className)}
+      className={cn(
+        "rounded-lg border border-border bg-card shadow-[0_1px_2px_rgb(16_24_40/0.05)]",
+        className,
+      )}
     >
       {children}
     </div>
@@ -211,7 +219,7 @@ function CardTitle({ children }: { children: ReactNode }) {
   );
 }
 
-const num = "font-mono tabular-nums tracking-tight";
+const num = "tabular-nums font-medium";
 
 /* ------------------------------------------------------------------ */
 /* Dashboard                                                           */
@@ -261,11 +269,11 @@ export function RevenueChart() {
             y={height + 2 - h}
             width={bar}
             height={h}
-            rx="2"
+            rx="4"
             fill={
               i === REVENUE.length - 1
                 ? "hsl(var(--primary))"
-                : "hsl(var(--primary) / 0.3)"
+                : "hsl(var(--primary) / 0.18)"
             }
           />
         );
@@ -275,7 +283,7 @@ export function RevenueChart() {
         x2={width}
         y1={height + 2}
         y2={height + 2}
-        stroke="hsl(var(--foreground) / 0.25)"
+        stroke="hsl(var(--border))"
       />
     </svg>
   );
@@ -307,25 +315,25 @@ const UNPAID = [
 
 const ACTIVITY = [
   {
-    mark: "bg-emerald-600",
+    mark: "bg-emerald-500",
     text: "EST-0142 approved",
     who: "Maple Street Bakery",
     when: "2m",
   },
   {
-    mark: "bg-emerald-600",
+    mark: "bg-emerald-500",
     text: "Payment received",
     who: "Blue Fern Café",
     when: "1h",
   },
   {
-    mark: "bg-stone-400",
+    mark: "bg-slate-400",
     text: "Task created",
     who: "Clean exhaust hood · Dana",
     when: "1h",
   },
   {
-    mark: "bg-stone-400",
+    mark: "bg-slate-400",
     text: "EST-0145 opened by client",
     who: "Harbor Dental",
     when: "3h",
@@ -339,7 +347,7 @@ export function DashboardMock() {
       title="Maple Services"
       subtitle="Monday, November 16"
     >
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-[4px] border border-border bg-border lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border lg:grid-cols-4">
         {FIGURES.map(({ label, value }) => (
           <div key={label} className="bg-card px-3 py-2">
             <p className="text-[9.5px] text-muted-foreground">{label}</p>
@@ -381,7 +389,7 @@ export function DashboardMock() {
             >
               <span
                 className={cn(
-                  "h-1 w-1 shrink-0 -translate-y-0.5 rounded-[1px]",
+                  "h-1 w-1 shrink-0 -translate-y-0.5 rounded-full",
                   mark,
                 )}
               />
@@ -469,7 +477,7 @@ export function ClientApprovalCard({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "rounded-[4px] border border-border bg-card p-4 text-left text-foreground",
+        "rounded-lg border border-border bg-card p-4 text-left text-foreground",
         className,
       )}
     >
@@ -500,10 +508,10 @@ export function ClientApprovalCard({ className }: { className?: string }) {
         <span className={cn("text-[17px] font-medium", num)}>$860.00</span>
       </div>
       <div className="mt-3 grid grid-cols-[1fr_2fr] gap-1.5">
-        <span className="rounded-[3px] border border-input py-1.5 text-center text-[10.5px]">
+        <span className="rounded-md border border-input py-1.5 text-center text-[10.5px]">
           Decline
         </span>
-        <span className="rounded-[3px] bg-primary py-1.5 text-center text-[10.5px] font-medium text-primary-foreground">
+        <span className="rounded-md bg-primary py-1.5 text-center text-[10.5px] font-medium text-primary-foreground">
           Approve estimate
         </span>
       </div>
@@ -554,7 +562,7 @@ export function InvoiceMock() {
             </span>
             <span className={cn("text-[17px] font-medium", num)}>$460.20</span>
           </div>
-          <div className="mt-2.5 h-1 overflow-hidden rounded-[1px] bg-muted">
+          <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-muted">
             <div className="h-full w-1/2 bg-primary" />
           </div>
           <p className={cn("mt-1 text-[9.5px] text-muted-foreground", num)}>
@@ -576,13 +584,13 @@ export function InvoiceMock() {
                 <div
                   key={t}
                   className={cn(
-                    "rounded-[3px] border p-1.5 text-center text-[9px]",
+                    "rounded-md border p-1.5 text-center text-[9px]",
                     i === 1
                       ? "border-primary font-medium text-foreground shadow-[inset_0_0_0_1px_hsl(var(--primary))]"
                       : "border-border text-muted-foreground",
                   )}
                 >
-                  <div className="mx-auto mb-1 h-6 w-5 rounded-[1px] border border-border bg-muted" />
+                  <div className="mx-auto mb-1 h-6 w-5 rounded-full border border-border bg-muted" />
                   {t}
                 </div>
               ))}
@@ -642,7 +650,7 @@ export function KanbanMock() {
     <MockFrame active="Tasks" title="Tasks" subtitle="5 tasks">
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
         {COLUMNS.map(({ name, cards }) => (
-          <div key={name} className="rounded-[4px] bg-muted p-1.5">
+          <div key={name} className="rounded-lg bg-muted p-1.5">
             <p className="flex items-center px-1 pb-1.5 text-[10.5px] font-medium">
               {name}
               <span className={cn("ml-auto text-muted-foreground", num)}>
@@ -653,14 +661,14 @@ export function KanbanMock() {
               {cards.map(({ title, who, due, auto }) => (
                 <div
                   key={title}
-                  className="rounded-[3px] border border-border bg-card p-2"
+                  className="rounded-md border border-border bg-card p-2"
                 >
                   <p className="text-[10.5px] font-medium">{title}</p>
                   <div className="mt-1.5 flex items-center justify-between text-[9px] text-muted-foreground">
                     <span>{auto ? "From automation" : "Added by hand"}</span>
                     <span className="flex items-center gap-1.5">
                       <span className={num}>{due}</span>
-                      <span className="flex h-4 w-4 items-center justify-center rounded-[2px] bg-foreground text-[7.5px] font-medium text-background">
+                      <span className="flex h-4 w-4 items-center justify-center rounded bg-foreground text-[7.5px] font-medium text-background">
                         {who}
                       </span>
                     </span>
@@ -703,7 +711,7 @@ export function AutomationMock() {
             Start the job when a client says yes
           </span>
           <span className="flex items-center gap-1.5 text-[9.5px] text-emerald-800">
-            <span className="h-1.5 w-1.5 rounded-[1px] bg-emerald-600" />
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
             On
           </span>
         </div>
@@ -777,7 +785,7 @@ export function ScheduleMock() {
                   <div
                     key={`${v.title}-${v.start}`}
                     style={{ gridRow: `${v.start + 1} / span ${v.span}` }}
-                    className="rounded-[2px] border-l-2 border-primary bg-accent px-1.5 py-1 text-[9.5px] leading-tight text-accent-foreground"
+                    className="rounded border-l-2 border-primary bg-accent px-1.5 py-1 text-[9.5px] leading-tight text-accent-foreground"
                   >
                     <span className={cn("block opacity-70", num)}>
                       {v.time}

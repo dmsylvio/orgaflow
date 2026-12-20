@@ -20,12 +20,12 @@ export function MainNav() {
   return (
     <nav
       aria-label="Main"
-      className="flex flex-1 flex-col overflow-y-auto px-2 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {isPending ? (
         <div className="flex flex-col gap-1 px-1 py-1">
           {[0, 1, 2, 3, 4, 5, 6].map((i) => (
-            <div key={i} className="app-shimmer h-7 rounded-sm" />
+            <div key={i} className="app-shimmer h-9 rounded-lg" />
           ))}
         </div>
       ) : null}
@@ -44,28 +44,28 @@ export function MainNav() {
           <div key={item.key}>
             {startsNewGroup ? (
               groupLabel ? (
-                <p className="px-2 pb-1 pt-4 text-xs text-muted-foreground">
+                <p className="px-3 pb-1.5 pt-5 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground/80">
                   {groupLabel}
                 </p>
               ) : (
-                <div className="mx-2 my-2 border-t border-sidebar-border" />
+                <div className="mx-3 my-3 border-t border-sidebar-border" />
               )
             ) : null}
             <NextLink
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex h-8 items-center gap-2.5 rounded-sm px-2 text-sm transition-colors",
+                "flex h-9 items-center gap-3 rounded-lg px-3 text-sm transition-colors",
                 active
-                  ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground shadow-[0_0_0_1px_hsl(var(--sidebar-border))]"
-                  : "text-sidebar-foreground hover:bg-black/[0.04] hover:text-foreground",
+                  ? "bg-sidebar-accent font-medium text-sidebar-accent-foreground"
+                  : "text-sidebar-foreground hover:bg-muted hover:text-foreground",
               )}
             >
               {Icon ? (
                 <Icon
-                  strokeWidth={1.75}
+                  strokeWidth={active ? 2.25 : 1.9}
                   className={cn(
-                    "h-4 w-4 shrink-0",
+                    "h-[1.125rem] w-[1.125rem] shrink-0",
                     active ? "text-primary" : "text-muted-foreground",
                   )}
                 />

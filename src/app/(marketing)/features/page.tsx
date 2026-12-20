@@ -192,14 +192,14 @@ export default function FeaturesPage() {
 
       <nav
         aria-label="Feature sections"
-        className="sticky top-14 z-40 border-b border-border bg-background/95 backdrop-blur-sm"
+        className="sticky top-16 z-40 border-b border-border bg-background/85 backdrop-blur-lg"
       >
-        <ul className="mx-auto flex max-w-6xl gap-6 overflow-x-auto px-6 [scrollbar-width:none]">
+        <ul className="mx-auto flex max-w-6xl justify-start gap-1 overflow-x-auto px-6 py-2 [scrollbar-width:none] md:justify-center">
           {MODULES.map(({ id, eyebrow }) => (
             <li key={id} className="shrink-0">
               <a
                 href={`#${id}`}
-                className="block py-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
+                className="block rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-primary"
               >
                 {eyebrow}
               </a>
@@ -216,39 +216,40 @@ export default function FeaturesPage() {
               id={id}
               aria-labelledby={`${id}-title`}
               className={cn(
-                "grid scroll-mt-28 items-center gap-10 py-16 lg:grid-cols-[1fr_1.35fr] lg:gap-14",
-                i > 0 && "border-t border-border",
+                "grid scroll-mt-32 items-center gap-10 py-16 sm:py-20 lg:grid-cols-[1fr_1.35fr] lg:gap-16",
               )}
             >
               <Reveal className={cn(i % 2 === 1 && "lg:order-2")}>
                 <Eyebrow>{eyebrow}</Eyebrow>
                 <h2
                   id={`${id}-title`}
-                  className="mt-3 text-balance text-[2rem] leading-[1.1] sm:text-[2.375rem]"
+                  className="mt-4 text-balance text-3xl font-semibold tracking-tight sm:text-4xl"
                 >
                   {title}
                 </h2>
                 <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
                   {body}
                 </p>
-                <ul className="mt-6 border-b border-border text-[0.9375rem]">
+                <ul className="mt-6 flex flex-col gap-3 text-[0.9375rem]">
                   {points.map((point) => (
-                    <li
-                      key={point}
-                      className="flex items-start gap-2.5 border-t border-border py-2.5"
-                    >
-                      <Check
-                        aria-hidden
-                        className="mt-1 h-3.5 w-3.5 shrink-0 text-primary"
-                      />
+                    <li key={point} className="flex items-start gap-3">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-primary">
+                        <Check
+                          aria-hidden
+                          className="h-3 w-3"
+                          strokeWidth={3}
+                        />
+                      </span>
                       {point}
                     </li>
                   ))}
                 </ul>
-                <p className="kicker mt-4">{plan}</p>
+                <p className="mt-6 inline-flex rounded-lg bg-muted px-3 py-1.5 text-xs font-medium text-muted-foreground">
+                  {plan}
+                </p>
               </Reveal>
               <Reveal delay={80} className="min-w-0">
-                <figure>
+                <figure className="rounded-3xl bg-gradient-to-br from-accent to-muted/60 p-3 sm:p-5">
                   <figcaption className="sr-only">{caption}</figcaption>
                   <BrowserFrame>{view}</BrowserFrame>
                 </figure>
@@ -258,20 +259,21 @@ export default function FeaturesPage() {
         )}
       </div>
 
-      <section className="border-t border-border bg-sidebar">
-        <div className="mx-auto max-w-6xl px-6 py-20">
-          <h2 className="text-[2.25rem] leading-[1.08] sm:text-[2.75rem]">
+      <section className="bg-muted/50">
+        <div className="mx-auto max-w-6xl px-6 py-20 sm:py-24">
+          <h2 className="text-center text-3xl font-semibold tracking-tight sm:text-4xl">
             Also included
           </h2>
-          <ul className="mt-10 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {EXTRAS.map(({ Icon, title, body }) => (
-              <li key={title} className="border-t border-border py-5">
-                <Icon
-                  aria-hidden
-                  strokeWidth={1.75}
-                  className="h-4 w-4 text-muted-foreground"
-                />
-                <h3 className="mt-3 font-medium">{title}</h3>
+              <li
+                key={title}
+                className="rounded-2xl border border-border bg-card p-6 shadow-card"
+              >
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-primary">
+                  <Icon aria-hidden className="h-5 w-5" />
+                </span>
+                <h3 className="mt-4 font-semibold">{title}</h3>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                   {body}
                 </p>

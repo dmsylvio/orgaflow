@@ -99,7 +99,7 @@ export default function CookiePolicyPage() {
       {/* Hero */}
       <section className="py-16">
         <div className="mx-auto max-w-3xl px-6">
-          <h1 className="mb-3 text-[2.5rem] leading-[1.05] text-foreground sm:text-[3.25rem]">
+          <h1 className="mb-3 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
             Cookie Policy
           </h1>
           <p className="text-muted-foreground">
@@ -119,7 +119,7 @@ export default function CookiePolicyPage() {
 
         {/* What are cookies */}
         <div className="mt-10">
-          <h2 className="mb-3 text-[1.375rem] leading-tight text-foreground">
+          <h2 className="mb-3 text-xl font-semibold text-foreground">
             1. What Are Cookies?
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
@@ -134,7 +134,7 @@ export default function CookiePolicyPage() {
 
         {/* Types */}
         <div className="mt-10">
-          <h2 className="mb-3 text-[1.375rem] leading-tight text-foreground">
+          <h2 className="mb-3 text-xl font-semibold text-foreground">
             2. Types of Cookies We Use
           </h2>
           <div className="flex flex-col gap-5">
@@ -179,7 +179,7 @@ export default function CookiePolicyPage() {
 
         {/* Cookie table */}
         <div className="mt-10">
-          <h2 className="mb-4 text-[1.375rem] leading-tight text-foreground">
+          <h2 className="mb-4 text-xl font-semibold text-foreground">
             3. Cookies We Set
           </h2>
           <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
@@ -210,7 +210,7 @@ export default function CookiePolicyPage() {
                   const cfg = TYPE_CONFIG[type] ?? TYPE_CONFIG.Essential;
                   return (
                     <tr key={name} className="bg-background">
-                      <td className="px-4 py-3 font-mono text-xs text-foreground">
+                      <td className="px-4 py-3 tabular-nums text-xs text-foreground">
                         {name}
                       </td>
                       <td className="px-4 py-3">
@@ -236,7 +236,7 @@ export default function CookiePolicyPage() {
 
         {/* Managing */}
         <div className="mt-10">
-          <h2 className="mb-3 text-[1.375rem] leading-tight text-foreground">
+          <h2 className="mb-3 text-xl font-semibold text-foreground">
             4. Managing Cookies
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
@@ -262,7 +262,7 @@ export default function CookiePolicyPage() {
 
         {/* Third-party */}
         <div className="mt-10">
-          <h2 className="mb-3 text-[1.375rem] leading-tight text-foreground">
+          <h2 className="mb-3 text-xl font-semibold text-foreground">
             5. Third-Party Cookies
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
@@ -285,7 +285,7 @@ export default function CookiePolicyPage() {
 
         {/* Changes */}
         <div className="mt-10">
-          <h2 className="mb-3 text-[1.375rem] leading-tight text-foreground">
+          <h2 className="mb-3 text-xl font-semibold text-foreground">
             6. Changes to This Policy
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
@@ -298,7 +298,7 @@ export default function CookiePolicyPage() {
 
         {/* Contact */}
         <div className="mt-10">
-          <h2 className="mb-3 text-[1.375rem] leading-tight text-foreground">
+          <h2 className="mb-3 text-xl font-semibold text-foreground">
             7. Contact
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground">

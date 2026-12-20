@@ -140,7 +140,7 @@ export function OrgList({
   isBusy,
 }: OrgListProps) {
   return (
-    <ul className="divide-y divide-border overflow-hidden rounded-md border border-border bg-card">
+    <ul className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card shadow-card">
       {organizations.map((org) => {
         const canOpen = isWorkspaceAccessible(org.subscriptionStatus);
         const statusLabel = formatSubscriptionStatusLabel(
@@ -151,11 +151,11 @@ export function OrgList({
 
         const body = (
           <>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-foreground text-sm font-medium text-background">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-base font-semibold text-primary-foreground">
               {initial}
             </span>
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium text-foreground">
+              <span className="block truncate text-[0.9375rem] font-semibold text-foreground">
                 {org.name}
               </span>
               <span className="block truncate text-xs text-muted-foreground">
@@ -177,12 +177,12 @@ export function OrgList({
                 onClick={() => onOpen(org.id)}
                 disabled={isBusy}
                 aria-label={`Open ${org.name}`}
-                className="group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none disabled:cursor-wait"
+                className="group flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-accent/50 focus-visible:bg-accent/50 focus-visible:outline-none disabled:cursor-wait"
               >
                 {body}
-                <span className="flex shrink-0 items-center gap-1 text-sm text-muted-foreground group-hover:text-foreground">
+                <span className="flex shrink-0 items-center gap-1.5 text-sm font-medium text-muted-foreground group-hover:text-primary">
                   {pending ? "Opening…" : "Open"}
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                 </span>
               </button>
             </li>
@@ -190,7 +190,7 @@ export function OrgList({
         }
 
         return (
-          <li key={org.id} className="flex items-center gap-3 px-4 py-3">
+          <li key={org.id} className="flex items-center gap-4 px-5 py-4">
             {body}
             {org.isOwner ? (
               <Button
@@ -235,16 +235,16 @@ export function PlanPicker({
 }: PlanPickerProps) {
   return (
     <div>
-      <fieldset className="mb-5 flex items-center gap-3">
+      <fieldset className="mb-6 flex items-center gap-3">
         <legend className="sr-only">Billing cycle</legend>
-        <div className="inline-flex rounded-sm border border-border bg-card p-0.5">
+        <div className="inline-flex rounded-lg bg-muted p-1">
           {(["monthly", "annual"] as const).map((interval) => (
             <label
               key={interval}
               className={cn(
-                "cursor-pointer rounded-[3px] px-3 py-1 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                "cursor-pointer rounded-md px-4 py-1.5 text-sm font-medium transition-all has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
                 billingInterval === interval
-                  ? "bg-foreground text-background"
+                  ? "bg-card text-foreground shadow-card"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -260,14 +260,14 @@ export function PlanPicker({
             </label>
           ))}
         </div>
-        <span className="text-xs text-muted-foreground">
+        <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700">
           Yearly saves {ANNUAL_DISCOUNT_PERCENT}%
         </span>
       </fieldset>
 
       <fieldset>
         <legend className="sr-only">Plan</legend>
-        <div className="grid gap-3 md:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-3">
           {WORKSPACE_PLAN_OPTIONS.map((option) => {
             const selected = selectedPlan === option.id;
             const { price, suffix } = planPrice(option.id, billingInterval);
@@ -275,10 +275,10 @@ export function PlanPicker({
               <label
                 key={option.id}
                 className={cn(
-                  "flex cursor-pointer flex-col rounded-md border bg-card p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                  "flex cursor-pointer flex-col rounded-xl border bg-card p-5 shadow-card transition-all has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
                   selected
-                    ? "border-primary shadow-[inset_0_0_0_1px_hsl(var(--primary))]"
-                    : "border-border hover:border-foreground/30",
+                    ? "border-primary ring-4 ring-primary/10"
+                    : "border-border hover:border-primary/40 hover:shadow-card-hover",
                 )}
               >
                 <input
@@ -290,25 +290,25 @@ export function PlanPicker({
                   className="sr-only"
                 />
                 <span className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-foreground">
+                  <span className="text-base font-semibold text-foreground">
                     {option.title}
                   </span>
                   <span
                     aria-hidden
                     className={cn(
-                      "flex h-4 w-4 items-center justify-center rounded-full border",
+                      "flex h-5 w-5 items-center justify-center rounded-full border-2",
                       selected
                         ? "border-primary bg-primary"
                         : "border-input bg-card",
                     )}
                   >
                     {selected ? (
-                      <span className="h-1.5 w-1.5 rounded-full bg-primary-foreground" />
+                      <span className="h-2 w-2 rounded-full bg-primary-foreground" />
                     ) : null}
                   </span>
                 </span>
-                <span className="mt-2 flex items-baseline gap-1">
-                  <span className="app-num text-2xl font-medium text-foreground">
+                <span className="mt-3 flex items-baseline gap-1">
+                  <span className="app-num text-3xl font-semibold text-foreground">
                     {price}
                   </span>
                   {suffix ? (
@@ -321,23 +321,31 @@ export function PlanPicker({
                   {option.summary}
                 </span>
 
-                <ul className="mt-4 space-y-1.5 border-t border-border pt-4 text-sm">
+                <ul className="mt-5 space-y-2 border-t border-border pt-5 text-sm">
                   {option.includes.map((line) => (
-                    <li key={line} className="flex gap-2 text-foreground">
-                      <Check
-                        aria-hidden
-                        strokeWidth={2}
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
-                      />
+                    <li key={line} className="flex gap-2.5 text-foreground">
+                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-accent text-primary">
+                        <Check
+                          aria-hidden
+                          strokeWidth={3}
+                          className="h-2.5 w-2.5"
+                        />
+                      </span>
                       {line}
                     </li>
                   ))}
                   {option.excludes?.map((line) => (
-                    <li key={line} className="flex gap-2 text-muted-foreground">
-                      <Minus
-                        aria-hidden
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0"
-                      />
+                    <li
+                      key={line}
+                      className="flex gap-2.5 text-muted-foreground"
+                    >
+                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-muted">
+                        <Minus
+                          aria-hidden
+                          strokeWidth={3}
+                          className="h-2.5 w-2.5"
+                        />
+                      </span>
                       <span>
                         <span className="sr-only">Not included: </span>
                         {line}

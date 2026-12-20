@@ -11,7 +11,7 @@ export function AuthCard({ title, description, children }: AuthCardProps) {
     <div className="w-full">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-[1.75rem] font-extrabold tracking-[-0.03em] text-foreground sm:text-[2rem]">
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[1.75rem]">
           {title}
         </h1>
         {description ? (

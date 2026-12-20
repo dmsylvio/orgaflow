@@ -514,7 +514,7 @@ export function CreateRecurringInvoiceForm() {
                     className="w-24 text-xs"
                     placeholder="0"
                   />
-                  <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-input bg-background shadow-sm">
+                  <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-input bg-background shadow-sm">
                     <NativeSelect
                       value={discountType}
                       onChange={(e) =>
@@ -573,7 +573,7 @@ export function CreateRecurringInvoiceForm() {
                           prev.filter((r) => r.key !== row.key),
                         )
                       }
-                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
                     >
                       <X className="h-3 w-3" />
                     </button>

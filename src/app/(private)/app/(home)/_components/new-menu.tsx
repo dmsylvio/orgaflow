@@ -15,7 +15,7 @@ export function NewMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button size="sm" className="h-8 gap-1.5 px-2.5">
+        <Button className="h-10 gap-1.5 px-3.5">
           <Plus />
           <span className="hidden sm:inline">New</span>
         </Button>

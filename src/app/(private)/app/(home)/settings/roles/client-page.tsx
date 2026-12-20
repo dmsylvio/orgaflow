@@ -209,7 +209,7 @@ function CreateRoleForm({
             value={key}
             onChange={(e) => setKey(e.target.value)}
             placeholder="billing-manager"
-            className="font-mono text-sm"
+            className="tabular-nums text-sm"
           />
         </div>
       </div>
@@ -228,7 +228,7 @@ function CreateRoleForm({
                   type="button"
                   onClick={() => togglePermission(p.key)}
                   className={cn(
-                    "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+                    "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
                     selected.has(p.key)
                       ? "border-primary bg-primary/10 text-primary"
                       : "border-border bg-muted text-muted-foreground hover:border-primary/40 hover:text-foreground",
@@ -347,7 +347,7 @@ function RoleRow({
             <span className="text-sm font-semibold text-foreground">
               {role.name}
             </span>
-            <span className="ml-2 font-mono text-xs text-muted-foreground">
+            <span className="ml-2 tabular-nums text-xs text-muted-foreground">
               {role.key}
             </span>
           </div>
@@ -394,7 +394,7 @@ function RoleRow({
                           disabled={role.isSystem || updateRole.isPending}
                           onClick={() => !role.isSystem && togglePerm(p.key)}
                           className={cn(
-                            "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+                            "rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors",
                             active
                               ? "border-primary bg-primary/10 text-primary"
                               : "border-border bg-muted text-muted-foreground",

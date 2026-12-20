@@ -320,7 +320,9 @@ export default function CompanySettingsPage() {
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
             Slug:{" "}
-            <span className="font-mono text-foreground">{data?.org.slug}</span>
+            <span className="tabular-nums text-foreground">
+              {data?.org.slug}
+            </span>
           </p>
         </Section>
 

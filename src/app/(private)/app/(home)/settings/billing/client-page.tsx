@@ -318,7 +318,7 @@ function UpgradeSection({
             type="button"
             onClick={() => setInterval("monthly")}
             className={cn(
-              "rounded-md px-2.5 py-1 font-medium transition-colors",
+              "rounded-lg px-2.5 py-1 font-medium transition-colors",
               interval === "monthly"
                 ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground",
@@ -330,7 +330,7 @@ function UpgradeSection({
             type="button"
             onClick={() => setInterval("annual")}
             className={cn(
-              "flex items-center gap-1 rounded-md px-2.5 py-1 font-medium transition-colors",
+              "flex items-center gap-1 rounded-lg px-2.5 py-1 font-medium transition-colors",
               interval === "annual"
                 ? "bg-background text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground",

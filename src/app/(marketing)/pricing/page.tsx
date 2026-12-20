@@ -61,19 +61,22 @@ export default function PricingPage() {
         free trial, and annual billing saves {ANNUAL_DISCOUNT_PERCENT}%.
       </PageHero>
 
-      <section className="mx-auto max-w-6xl px-6 py-12">
+      <section className="mx-auto max-w-6xl px-6 pb-20 pt-12">
         <PricingPlans />
       </section>
 
-      <section className="border-y border-border bg-sidebar">
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 lg:grid-cols-[1fr_2fr]">
-          <h2 className="text-[2.25rem] leading-[1.08] sm:text-[2.75rem]">
+      <section className="bg-muted/50">
+        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 sm:py-24 lg:grid-cols-[1fr_2fr]">
+          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             Pricing questions
           </h2>
-          <dl className="border-b border-border">
+          <dl className="flex flex-col gap-3">
             {FAQS.map(({ q, a }) => (
-              <div key={q} className="border-t border-border py-5">
-                <dt className="text-lg text-foreground">{q}</dt>
+              <div
+                key={q}
+                className="rounded-xl border border-border bg-card p-5 shadow-card"
+              >
+                <dt className="font-semibold text-foreground">{q}</dt>
                 <dd className="mt-1.5 max-w-2xl leading-relaxed text-muted-foreground">
                   {a}
                 </dd>
@@ -83,15 +86,19 @@ export default function PricingPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 py-24">
-        <SectionHeading eyebrow="Compare" title="What you get for the price">
+      <section className="mx-auto max-w-6xl px-6 py-20 sm:py-24">
+        <SectionHeading
+          align="center"
+          eyebrow="Compare"
+          title="What you get for the price"
+        >
           List prices for the entry paid plan of each tool, and what they
           include. Orgaflow also has a free plan with no time limit.
         </SectionHeading>
         <div className="mt-12">
           <ComparisonTable />
         </div>
-        <p className="mt-8">
+        <p className="mt-8 text-center">
           <TextLink href="/compare">Read the full comparisons</TextLink>
         </p>
       </section>

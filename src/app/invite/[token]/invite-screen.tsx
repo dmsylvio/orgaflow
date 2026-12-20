@@ -108,20 +108,17 @@ export function InviteScreen({ token }: { token: string }) {
     <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-background px-4 py-10">
       <div
         aria-hidden
-        className="absolute inset-x-0 top-0 h-[45vh] overflow-hidden bg-[#070A1A]"
-      >
-        <div className="app-aurora absolute inset-0" />
-        <div className="app-grid absolute inset-0" />
-      </div>
+        className="absolute inset-x-0 top-0 h-[45vh] overflow-hidden bg-primary"
+      ></div>
       <Card className="app-fade-in relative w-full max-w-xl overflow-hidden shadow-[0_30px_80px_-30px_rgba(30,27,75,0.5)]">
-        <div aria-hidden className="app-gradient h-1.5 w-full" />
+        <div aria-hidden className="bg-primary h-1.5 w-full" />
         <CardHeader className="space-y-3">
           <Badge variant="soft" className="w-fit gap-1.5">
             <Mail className="h-3.5 w-3.5" />
             Workspace invitation
           </Badge>
           <div className="space-y-1">
-            <CardTitle className="text-2xl font-extrabold tracking-[-0.03em]">
+            <CardTitle className="text-2xl font-semibold tracking-tight">
               {data.status === "invalid"
                 ? "Invitation not found"
                 : `Join ${data.organizationName}`}

@@ -296,11 +296,7 @@ export function EstimatePublicScreen({ token }: { token: string }) {
       >
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-gradient-to-b from-indigo-100/70 via-violet-50/40 to-transparent"
-        />
-        <div
-          aria-hidden
-          className="app-grid-light pointer-events-none absolute inset-x-0 top-0 h-80"
+          className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-gradient-to-b from-accent to-transparent"
         />
         <div className="app-fade-in relative mx-auto w-full max-w-3xl space-y-5">
           {/* ── Header ────────────────────────────────────────── */}
@@ -309,7 +305,7 @@ export function EstimatePublicScreen({ token }: { token: string }) {
               <p className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
                 Estimate
               </p>
-              <h1 className="mt-1 text-3xl font-extrabold tracking-[-0.03em] text-foreground sm:text-4xl">
+              <h1 className="mt-1 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
                 {estimate.estimateNumber}
               </h1>
               <p className="mt-1 text-sm text-muted-foreground">
@@ -402,11 +398,11 @@ export function EstimatePublicScreen({ token }: { token: string }) {
               </p>
             </div>
             {/* Total — highlighted */}
-            <div className="app-gradient rounded-2xl p-4 text-white">
+            <div className="bg-primary rounded-2xl p-4 text-white">
               <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-white/75">
                 Total
               </p>
-              <p className="mt-1.5 text-lg font-extrabold text-white">
+              <p className="mt-1.5 text-lg font-semibold text-white">
                 {formatCurrencyDisplay(estimate.total, estimate.currency)}
               </p>
             </div>

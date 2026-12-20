@@ -19,15 +19,15 @@ export function PricingPlans() {
 
   return (
     <>
-      <fieldset className="flex items-center gap-3">
+      <fieldset className="flex flex-wrap items-center justify-center gap-3">
         <legend className="sr-only">Billing cycle</legend>
-        <div className="inline-flex rounded-md border border-border bg-card p-0.5">
+        <div className="inline-flex rounded-xl border border-border bg-card p-1 shadow-card">
           {(["monthly", "annual"] as const).map((interval) => (
             <label
               key={interval}
-              className={`cursor-pointer rounded-[5px] px-4 py-1.5 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring ${
+              className={`cursor-pointer rounded-lg px-5 py-2 text-sm font-medium transition-all has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring ${
                 billingInterval === interval
-                  ? "bg-foreground text-background"
+                  ? "bg-primary text-primary-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -43,26 +43,23 @@ export function PricingPlans() {
             </label>
           ))}
         </div>
-        <span className="text-sm text-muted-foreground">
+        <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
           Annual saves {ANNUAL_DISCOUNT_PERCENT}%
         </span>
       </fieldset>
 
-      <div className="mt-10 grid grid-cols-1 md:grid-cols-3">
+      <div className="mt-12 grid grid-cols-1 gap-5 md:grid-cols-3">
         {PLANS.map(
-          (
-            {
-              name,
-              plan,
-              description,
-              cta,
-              ctaHref,
-              popular,
-              features,
-              missing,
-            },
-            index,
-          ) => {
+          ({
+            name,
+            plan,
+            description,
+            cta,
+            ctaHref,
+            popular,
+            features,
+            missing,
+          }) => {
             const isPaid = plan !== null;
             const annualTotal = isPaid
               ? getWorkspacePlanPrice(plan, "annual")
@@ -76,26 +73,26 @@ export function PricingPlans() {
             return (
               <div
                 key={name}
-                className={`flex flex-col border-t-2 py-8 md:px-7 ${
+                className={`relative flex flex-col rounded-2xl border bg-card p-7 ${
                   popular
-                    ? "border-primary bg-accent/40"
-                    : "border-foreground/20"
-                } ${index === 0 ? "md:pl-0" : "md:border-l md:border-l-border"}`}
+                    ? "border-primary shadow-primary ring-4 ring-primary/10"
+                    : "border-border shadow-card"
+                }`}
               >
-                <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="text-lg font-medium text-foreground">
-                    {name}
-                  </h3>
-                  {popular ? (
-                    <span className="kicker !text-primary">Recommended</span>
-                  ) : null}
-                </div>
+                {popular ? (
+                  <span className="absolute -top-3 left-7 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                    Recommended
+                  </span>
+                ) : null}
+                <h3 className="text-lg font-semibold text-foreground">
+                  {name}
+                </h3>
                 <p className="mt-1 min-h-[2.5rem] text-sm text-muted-foreground">
                   {description}
                 </p>
 
                 <div className="mt-6 flex items-baseline gap-1.5">
-                  <span className="font-display text-5xl leading-none text-foreground">
+                  <span className="text-4xl font-semibold tracking-tight text-foreground">
                     {displayPrice}
                   </span>
                   {isPaid ? (
@@ -120,25 +117,27 @@ export function PricingPlans() {
                   <NextLink href={ctaHref}>{cta}</NextLink>
                 </Button>
 
-                <ul className="mt-8 flex flex-1 flex-col text-sm">
+                <ul className="mt-8 flex flex-1 flex-col gap-3 border-t border-border pt-6 text-sm">
                   {features.map((f) => (
-                    <li
-                      key={f}
-                      className="flex items-start gap-2.5 border-t border-border py-2"
-                    >
-                      <Check
-                        aria-hidden
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
-                      />
+                    <li key={f} className="flex items-start gap-2.5">
+                      <span className="mt-px flex h-[1.125rem] w-[1.125rem] shrink-0 items-center justify-center rounded-full bg-accent text-primary">
+                        <Check
+                          aria-hidden
+                          className="h-3 w-3"
+                          strokeWidth={3}
+                        />
+                      </span>
                       <span className="text-foreground">{f}</span>
                     </li>
                   ))}
                   {missing.map((f) => (
                     <li
                       key={f}
-                      className="flex items-start gap-2.5 border-t border-border py-2 text-muted-foreground"
+                      className="flex items-start gap-2.5 text-muted-foreground"
                     >
-                      <X aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                      <span className="mt-px flex h-[1.125rem] w-[1.125rem] shrink-0 items-center justify-center rounded-full bg-muted">
+                        <X aria-hidden className="h-3 w-3" strokeWidth={3} />
+                      </span>
                       <span>
                         <span className="sr-only">Not included: </span>
                         {f}
@@ -152,7 +151,7 @@ export function PricingPlans() {
         )}
       </div>
 
-      <div className="mt-2 border-t border-border pt-5 text-sm text-muted-foreground">
+      <div className="mt-8 rounded-xl border border-border bg-muted/50 p-5 text-center text-sm text-muted-foreground">
         <p>
           Online card payments through Stripe are in development for the Scale
           plan.
@@ -161,7 +160,7 @@ export function PricingPlans() {
           Need more than 10 team members?{" "}
           <NextLink
             href="/contact"
-            className="text-foreground underline decoration-foreground/25 underline-offset-4 hover:decoration-foreground"
+            className="font-medium text-primary hover:text-primary/80"
           >
             Contact us
           </NextLink>{" "}

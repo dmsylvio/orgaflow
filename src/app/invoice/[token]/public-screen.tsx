@@ -169,15 +169,11 @@ export function InvoicePublicScreen({ token }: { token: string }) {
     <div className="relative min-h-dvh overflow-hidden bg-background px-4 py-10">
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-gradient-to-b from-indigo-100/70 via-violet-50/40 to-transparent"
-      />
-      <div
-        aria-hidden
-        className="app-grid-light pointer-events-none absolute inset-x-0 top-0 h-80"
+        className="pointer-events-none absolute inset-x-0 top-0 h-80 bg-gradient-to-b from-accent to-transparent"
       />
       <div className="app-fade-in relative mx-auto w-full max-w-4xl">
         <Card className="overflow-hidden shadow-[0_30px_80px_-30px_rgba(30,27,75,0.35)]">
-          <div aria-hidden className="app-gradient h-1.5 w-full" />
+          <div aria-hidden className="bg-primary h-1.5 w-full" />
           <CardHeader className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <Badge variant="soft" className="w-fit gap-1.5">
@@ -204,7 +200,7 @@ export function InvoicePublicScreen({ token }: { token: string }) {
             </div>
 
             <div className="space-y-1">
-              <CardTitle className="text-3xl font-extrabold tracking-[-0.03em]">
+              <CardTitle className="text-3xl font-semibold tracking-tight">
                 {invoice.invoiceNumber}
               </CardTitle>
               <CardDescription>{invoice.organization.name}</CardDescription>

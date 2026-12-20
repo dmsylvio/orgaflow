@@ -148,7 +148,7 @@ function PaymentFormFields({
           id="pf-number"
           value={paymentNumber}
           disabled
-          className="bg-muted font-mono text-muted-foreground"
+          className="bg-muted tabular-nums text-muted-foreground"
         />
       </div>
 
@@ -162,7 +162,7 @@ function PaymentFormFields({
           id="pf-customer"
           value={customerId}
           onChange={(e) => setCustomerId(e.target.value)}
-          className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         >
           <option value="">— None —</option>
           {customers.map((c) => (
@@ -210,7 +210,7 @@ function PaymentFormFields({
               setCustomerId(invoice.customerId);
             }}
             className={cn(
-              "flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+              "flex h-9 w-full rounded-lg border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
               invoicesDisabled && "opacity-60",
             )}
           >
@@ -231,7 +231,7 @@ function PaymentFormFields({
                 setInvoiceId("");
                 setInvoiceRef("");
               }}
-              className="rounded-md border border-input bg-transparent px-2.5 py-2 text-xs text-muted-foreground shadow-xs transition-colors hover:bg-accent hover:text-foreground"
+              className="rounded-lg border border-input bg-transparent px-2.5 py-2 text-xs text-muted-foreground shadow-xs transition-colors hover:bg-accent hover:text-foreground"
             >
               Clear
             </button>
@@ -270,7 +270,7 @@ function PaymentFormFields({
           id="pf-mode"
           value={paymentModeId}
           onChange={(e) => setPaymentModeId(e.target.value)}
-          className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         >
           <option value="">— None —</option>
           {paymentModes.map((m) => (
@@ -556,7 +556,7 @@ function PaymentRow({
       <td className="py-3 pl-4 pr-2 text-sm text-muted-foreground whitespace-nowrap">
         {formatDate(payment.paymentDate)}
       </td>
-      <td className="py-3 px-2 font-mono text-xs text-muted-foreground whitespace-nowrap">
+      <td className="py-3 px-2 tabular-nums text-xs text-muted-foreground whitespace-nowrap">
         {payment.paymentNumber}
       </td>
       <td className="py-3 px-2 text-sm text-muted-foreground">

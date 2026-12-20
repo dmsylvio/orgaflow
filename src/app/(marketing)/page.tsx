@@ -1,14 +1,27 @@
 import {
+  ArrowRight,
+  BarChart3,
+  Calculator,
   CalendarDays,
   Check,
+  CheckCircle2,
+  CircleDollarSign,
   Globe2,
+  ListChecks,
+  MessageCircle,
   Paperclip,
   Plus,
+  Receipt,
   Repeat,
+  Send,
   ShieldCheck,
+  ThumbsUp,
   Users,
+  Wallet,
+  Zap,
 } from "lucide-react";
 import type { Metadata } from "next";
+import NextLink from "next/link";
 import { HomeFaqJsonLd } from "@/components/json-ld";
 import { ComparisonTable } from "@/components/marketing/comparison-table";
 import {
@@ -25,7 +38,10 @@ import {
   RevenueChart,
 } from "@/components/marketing/product-mockups";
 import { Reveal } from "@/components/marketing/reveal";
-import { SectionHeading } from "@/components/marketing/section-heading";
+import {
+  Eyebrow,
+  SectionHeading,
+} from "@/components/marketing/section-heading";
 import { COMPETITORS } from "@/lib/competitors";
 import { HOME_FAQS } from "@/lib/marketing-faq";
 import { marketingMetadata } from "@/lib/marketing-metadata";
@@ -130,20 +146,34 @@ const PLANS = [
 
 const HERO_EVENTS = [
   {
-    time: "09:12",
+    Icon: CheckCircle2,
+    tint: "bg-emerald-50 text-emerald-600",
     title: "Estimate approved",
     meta: "Maple Street Bakery · $860",
   },
   {
-    time: "11:40",
+    Icon: CircleDollarSign,
+    tint: "bg-indigo-50 text-indigo-600",
     title: "Payment received",
     meta: "INV-0142 · Bank transfer",
   },
   {
-    time: "11:41",
+    Icon: ListChecks,
+    tint: "bg-amber-50 text-amber-600",
     title: "Task created automatically",
     meta: "Clean exhaust hood → Dana",
   },
+];
+
+const STEP_ICONS = [Send, ThumbsUp, Receipt, Wallet, ListChecks];
+
+const SMALL_TINTS = [
+  "bg-indigo-50 text-indigo-600",
+  "bg-sky-50 text-sky-600",
+  "bg-violet-50 text-violet-600",
+  "bg-amber-50 text-amber-600",
+  "bg-emerald-50 text-emerald-600",
+  "bg-rose-50 text-rose-600",
 ];
 
 export default function LandingPage() {
@@ -154,71 +184,80 @@ export default function LandingPage() {
       {/* ------------------------------------------------------------ */}
       {/* Hero                                                          */}
       {/* ------------------------------------------------------------ */}
-      <section>
-        <div className="mx-auto max-w-6xl px-6 pt-14 sm:pt-20">
-          <p className="kicker">Quote → Approved → Paid → Done</p>
-          <div className="mt-5 grid gap-x-16 gap-y-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:items-end">
-            <h1 className="text-balance text-[clamp(2.75rem,6.2vw,5rem)] leading-[0.98] text-foreground">
-              From the first quote to the <em>finished job</em>
-            </h1>
-            <div className="lg:pb-2">
-              <p className="text-pretty text-lg leading-relaxed text-muted-foreground">
-                Orgaflow is estimate and invoice software for small businesses.
-                Clients approve from a link, invoices are one click away, and
-                the work starts on its own.
-              </p>
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <PrimaryCta />
-                <SecondaryCta href="#tour">Take the product tour</SecondaryCta>
-              </div>
-              <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-muted-foreground">
-                {[
-                  "Free plan forever",
-                  "No credit card",
-                  "Clients don't need an account",
-                ].map((t) => (
-                  <li key={t} className="flex items-center gap-1.5">
-                    <Check aria-hidden className="h-3.5 w-3.5 text-primary" />
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </div>
+      <section className="relative overflow-hidden bg-gradient-to-b from-accent via-background to-background">
+        <div className="mx-auto max-w-4xl px-6 pt-16 text-center sm:pt-24">
+          <Eyebrow className="bg-card shadow-card">
+            Quote → Approved → Paid → Done
+          </Eyebrow>
+          <h1 className="mx-auto mt-6 max-w-3xl text-balance text-[2.5rem] font-semibold leading-[1.08] tracking-tight text-foreground sm:text-6xl">
+            From the first quote to the{" "}
+            <span className="text-primary">finished job</span>
+          </h1>
+          <p className="mx-auto mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
+            Orgaflow is estimate and invoice software for small businesses.
+            Clients approve from a link, invoices are one click away, and the
+            work starts on its own.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <PrimaryCta />
+            <SecondaryCta href="#tour">Take the product tour</SecondaryCta>
           </div>
+          <ul className="mt-6 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+            {[
+              "Free plan forever",
+              "No credit card",
+              "Clients don't need an account",
+            ].map((t) => (
+              <li key={t} className="flex items-center gap-1.5">
+                <CheckCircle2
+                  aria-hidden
+                  className="h-4 w-4 text-emerald-500"
+                />
+                {t}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <figure className="mx-auto mt-14 max-w-6xl px-6 sm:mt-16">
+        <figure className="relative mx-auto mt-14 max-w-6xl px-4 pb-16 sm:mt-16 sm:px-6 sm:pb-24">
           <figcaption className="sr-only">
             The Orgaflow dashboard, showing revenue, open estimates, unpaid
             invoices, and recent activity such as an approved estimate and a
             task created by an automation.
           </figcaption>
-          <BrowserFrame>
-            <DashboardMock />
-          </BrowserFrame>
-          <ol
-            aria-label="A morning in Orgaflow"
-            className="mt-px grid border-b border-border sm:grid-cols-3"
-          >
-            {HERO_EVENTS.map(({ time, title, meta }, i) => (
-              <li
-                key={title}
-                className={cn(
-                  "flex gap-4 py-4 sm:px-5",
-                  i > 0 && "border-t border-border sm:border-l sm:border-t-0",
-                  i === 0 && "sm:pl-0",
-                )}
-              >
-                <span className="font-mono text-xs text-muted-foreground">
-                  {time}
-                </span>
-                <span className="text-sm">
-                  <span className="block text-foreground">{title}</span>
-                  <span className="block text-muted-foreground">{meta}</span>
-                </span>
-              </li>
-            ))}
-          </ol>
+          <div className="relative">
+            <BrowserFrame>
+              <DashboardMock />
+            </BrowserFrame>
+            <ul
+              aria-label="A morning in Orgaflow"
+              className="mt-6 grid gap-3 sm:grid-cols-3 lg:absolute lg:-bottom-8 lg:left-8 lg:right-8 lg:mt-0"
+            >
+              {HERO_EVENTS.map(({ Icon, tint, title, meta }) => (
+                <li
+                  key={title}
+                  className="flex items-center gap-3 rounded-xl border border-border bg-card/95 p-3.5 shadow-pop backdrop-blur"
+                >
+                  <span
+                    className={cn(
+                      "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
+                      tint,
+                    )}
+                  >
+                    <Icon aria-hidden className="h-[1.125rem] w-[1.125rem]" />
+                  </span>
+                  <span className="min-w-0 text-sm">
+                    <span className="block font-medium text-foreground">
+                      {title}
+                    </span>
+                    <span className="block truncate text-muted-foreground">
+                      {meta}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
         </figure>
       </section>
 
@@ -226,13 +265,15 @@ export default function LandingPage() {
       {/* Problem → lifecycle                                           */}
       {/* ------------------------------------------------------------ */}
       <section id="how-it-works" className="scroll-mt-20">
-        <div className="mx-auto max-w-6xl px-6 py-24 sm:py-28">
+        <div className="mx-auto max-w-6xl px-6 py-20 sm:py-28">
           <Reveal>
             <SectionHeading
+              align="center"
               eyebrow="How it works"
               title={
                 <>
-                  Stop running jobs across <em>five tabs</em>
+                  Stop running jobs across{" "}
+                  <span className="text-primary">five tabs</span>
                 </>
               }
             >
@@ -243,23 +284,33 @@ export default function LandingPage() {
             </SectionHeading>
           </Reveal>
 
-          <ol className="mt-14 grid gap-x-6 md:grid-cols-5">
-            {LIFECYCLE.map(({ title, body }, i) => (
-              <Reveal
-                as="li"
-                key={title}
-                delay={i * 60}
-                className="border-t border-foreground/25 py-5"
-              >
-                <span className="font-mono text-xs text-primary">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <h3 className="mt-3 font-medium text-foreground">{title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                  {body}
-                </p>
-              </Reveal>
-            ))}
+          <ol className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+            {LIFECYCLE.map(({ title, body }, i) => {
+              const Icon = STEP_ICONS[i] ?? Check;
+              return (
+                <Reveal
+                  as="li"
+                  key={title}
+                  delay={i * 60}
+                  className="relative rounded-2xl border border-border bg-card p-5 shadow-card"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-primary">
+                      <Icon aria-hidden className="h-5 w-5" />
+                    </span>
+                    <span className="text-xs font-semibold text-muted-foreground/70">
+                      Step {i + 1}
+                    </span>
+                  </div>
+                  <h3 className="mt-4 font-semibold text-foreground">
+                    {title}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                    {body}
+                  </p>
+                </Reveal>
+              );
+            })}
           </ol>
         </div>
       </section>
@@ -267,20 +318,18 @@ export default function LandingPage() {
       {/* ------------------------------------------------------------ */}
       {/* Product tour                                                  */}
       {/* ------------------------------------------------------------ */}
-      <section
-        id="tour"
-        className="scroll-mt-14 border-y border-border bg-sidebar"
-      >
-        <div className="mx-auto max-w-6xl px-6 py-24 sm:py-28">
+      <section id="tour" className="scroll-mt-16 bg-muted/50">
+        <div className="mx-auto max-w-6xl px-6 py-20 sm:py-28">
           <Reveal>
             <SectionHeading
+              align="center"
               eyebrow="Product tour"
               title="One panel for the whole job"
             >
               Click through the parts of Orgaflow your team uses every day.
             </SectionHeading>
           </Reveal>
-          <div className="mt-12">
+          <div className="mt-10">
             <FeatureTour />
           </div>
         </div>
@@ -290,9 +339,10 @@ export default function LandingPage() {
       {/* Features                                                      */}
       {/* ------------------------------------------------------------ */}
       <section id="features" className="scroll-mt-20">
-        <div className="mx-auto max-w-6xl px-6 py-24 sm:py-28">
+        <div className="mx-auto max-w-6xl px-6 py-20 sm:py-28">
           <Reveal>
             <SectionHeading
+              align="center"
               eyebrow="Features"
               title="Everything you need to run client work"
             >
@@ -301,72 +351,106 @@ export default function LandingPage() {
             </SectionHeading>
           </Reveal>
 
-          <div className="mt-14 grid gap-px overflow-hidden rounded-md border border-border bg-border lg:grid-cols-3">
-            <Reveal className="flex flex-col bg-card p-6 sm:p-7">
-              <p className="kicker">Client approval links</p>
-              <h3 className="mt-2 font-display text-2xl leading-tight">
+          <div className="mt-14 grid gap-5 lg:grid-cols-3">
+            <Reveal className="flex flex-col rounded-2xl border border-border bg-card p-6 shadow-card sm:p-7">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                <ThumbsUp aria-hidden className="h-5 w-5" />
+              </span>
+              <p className="mt-5 text-xs font-semibold text-primary">
+                Client approval links
+              </p>
+              <h3 className="mt-1 text-xl font-semibold leading-snug">
                 A yes from your client in one tap
               </h3>
               <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 Clients open the estimate, check the attachments, and approve
                 from their phone. You see the moment it's viewed.
               </p>
-              <div aria-hidden className="mt-6 flex flex-1 items-end">
+              <div
+                aria-hidden
+                className="mt-6 flex flex-1 items-end rounded-xl bg-muted/60 p-4"
+              >
                 <ClientApprovalCard className="w-full" />
               </div>
             </Reveal>
 
-            <Reveal delay={60} className="flex flex-col bg-card p-6 sm:p-7">
-              <p className="kicker">Automations · Scale</p>
-              <h3 className="mt-2 font-display text-2xl leading-tight">
+            <Reveal
+              delay={60}
+              className="flex flex-col rounded-2xl border border-border bg-card p-6 shadow-card sm:p-7"
+            >
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
+                <Zap aria-hidden className="h-5 w-5" />
+              </span>
+              <p className="mt-5 text-xs font-semibold text-primary">
+                Automations · Scale
+              </p>
+              <h3 className="mt-1 text-xl font-semibold leading-snug">
                 Approved or paid? The task appears.
               </h3>
               <ol
                 aria-label="Example automation"
-                className="mt-6 flex flex-1 flex-col justify-end text-sm"
+                className="mt-6 flex flex-1 flex-col justify-center gap-2 rounded-xl bg-muted/60 p-4 text-sm"
               >
                 {[
-                  ["When", "Invoice paid"],
-                  ["Then", "Create task"],
-                  ["Assign", "Dana · due in 3 days"],
-                ].map(([term, value]) => (
+                  ["When", "Invoice paid", "bg-emerald-500"],
+                  ["Then", "Create task", "bg-primary"],
+                  ["Assign", "Dana · due in 3 days", "bg-amber-500"],
+                ].map(([term, value, dot]) => (
                   <li
                     key={term}
-                    className="grid grid-cols-[4.5rem_1fr] border-t border-border py-2.5 last:border-b"
+                    className="flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2.5 shadow-sm"
                   >
-                    <span className="font-mono text-xs leading-5 text-muted-foreground">
+                    <span
+                      aria-hidden
+                      className={cn("h-2 w-2 shrink-0 rounded-full", dot)}
+                    />
+                    <span className="w-12 text-xs font-medium text-muted-foreground">
                       {term}
                     </span>
-                    <span className="text-foreground">{value}</span>
+                    <span className="font-medium text-foreground">{value}</span>
                   </li>
                 ))}
               </ol>
             </Reveal>
 
-            <Reveal delay={120} className="flex flex-col bg-card p-6 sm:p-7">
-              <p className="kicker">Dashboard</p>
-              <h3 className="mt-2 font-display text-2xl leading-tight">
+            <Reveal
+              delay={120}
+              className="flex flex-col rounded-2xl border border-border bg-card p-6 shadow-card sm:p-7"
+            >
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                <BarChart3 aria-hidden className="h-5 w-5" />
+              </span>
+              <p className="mt-5 text-xs font-semibold text-primary">
+                Dashboard
+              </p>
+              <h3 className="mt-1 text-xl font-semibold leading-snug">
                 Know where the money is
               </h3>
-              <div aria-hidden className="mt-6 flex flex-1 items-end">
+              <div
+                aria-hidden
+                className="mt-6 flex flex-1 items-center rounded-xl bg-muted/60 p-4"
+              >
                 <RevenueChart />
               </div>
             </Reveal>
           </div>
 
-          <ul className="mt-12 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
-            {SMALL_FEATURES.map(({ Icon, title, body }) => (
+          <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {SMALL_FEATURES.map(({ Icon, title, body }, i) => (
               <li
                 key={title}
-                className="flex gap-3 border-t border-border py-5"
+                className="flex gap-4 rounded-2xl border border-border bg-card p-5 shadow-card transition-shadow hover:shadow-card-hover"
               >
-                <Icon
-                  aria-hidden
-                  strokeWidth={1.75}
-                  className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground"
-                />
+                <span
+                  className={cn(
+                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl",
+                    SMALL_TINTS[i % SMALL_TINTS.length],
+                  )}
+                >
+                  <Icon aria-hidden className="h-5 w-5" />
+                </span>
                 <div>
-                  <h3 className="font-medium text-foreground">{title}</h3>
+                  <h3 className="font-semibold text-foreground">{title}</h3>
                   <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                     {body}
                   </p>
@@ -374,7 +458,7 @@ export default function LandingPage() {
               </li>
             ))}
           </ul>
-          <p className="mt-6">
+          <p className="mt-10 text-center">
             <TextLink href="/features">See every feature</TextLink>
           </p>
         </div>
@@ -383,10 +467,14 @@ export default function LandingPage() {
       {/* ------------------------------------------------------------ */}
       {/* Comparison                                                    */}
       {/* ------------------------------------------------------------ */}
-      <section id="compare" className="scroll-mt-20 border-t border-border">
-        <div className="mx-auto max-w-6xl px-6 py-24 sm:py-28">
+      <section id="compare" className="scroll-mt-20 bg-muted/50">
+        <div className="mx-auto max-w-6xl px-6 py-20 sm:py-28">
           <Reveal>
-            <SectionHeading eyebrow="Compare" title="How Orgaflow stacks up">
+            <SectionHeading
+              align="center"
+              eyebrow="Compare"
+              title="How Orgaflow stacks up"
+            >
               FreshBooks and QuickBooks are built around the books. Jobber is
               built for field crews. Orgaflow is built around the job, and it's
               honest about what it doesn't do.
@@ -395,12 +483,19 @@ export default function LandingPage() {
           <Reveal delay={80} className="mt-12">
             <ComparisonTable />
           </Reveal>
-          <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-3">
+          <ul className="mt-8 flex flex-wrap justify-center gap-3">
             {COMPETITORS.map(({ slug, name }) => (
               <li key={slug}>
-                <TextLink href={`/compare/${slug}`}>
+                <NextLink
+                  href={`/compare/${slug}`}
+                  className="group inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-4 py-2 text-sm font-medium text-foreground shadow-sm transition-colors hover:border-primary/40 hover:text-primary"
+                >
                   Orgaflow vs {name}
-                </TextLink>
+                  <ArrowRight
+                    aria-hidden
+                    className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                  />
+                </NextLink>
               </li>
             ))}
           </ul>
@@ -410,31 +505,47 @@ export default function LandingPage() {
       {/* ------------------------------------------------------------ */}
       {/* Keep your accountant + founder                                */}
       {/* ------------------------------------------------------------ */}
-      <section className="border-t border-border bg-sidebar">
-        <div className="mx-auto grid max-w-6xl md:grid-cols-2">
-          <Reveal className="px-6 py-20 md:border-r md:border-border md:pr-12">
-            <h2 className="text-[2.25rem] leading-[1.08] sm:text-[2.75rem]">
+      <section>
+        <div className="mx-auto grid max-w-6xl gap-5 px-6 py-20 sm:py-28 md:grid-cols-2">
+          <Reveal className="rounded-2xl border border-border bg-card p-8 shadow-card sm:p-10">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+              <Calculator aria-hidden className="h-5 w-5" />
+            </span>
+            <h2 className="mt-6 text-2xl font-semibold tracking-tight sm:text-3xl">
               Keep your accountant.
             </h2>
-            <p className="mt-4 max-w-md text-lg leading-relaxed text-muted-foreground">
+            <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
               Orgaflow covers everything from the first quote to the finished
               job, and leaves the bookkeeping to the tools made for it.
             </p>
           </Reveal>
           <Reveal
             delay={80}
-            className="border-t border-border px-6 py-20 md:border-t-0 md:pl-12"
+            className="rounded-2xl bg-primary p-8 text-primary-foreground shadow-primary sm:p-10"
           >
-            <h2 className="text-[2.25rem] leading-[1.08] sm:text-[2.75rem]">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 text-white">
+              <MessageCircle aria-hidden className="h-5 w-5" />
+            </span>
+            <h2 className="mt-6 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
               The person who builds it answers.
             </h2>
-            <p className="mt-4 max-w-md text-lg leading-relaxed text-muted-foreground">
+            <p className="mt-3 text-base leading-relaxed text-white/80 sm:text-lg">
               Orgaflow is built and supported by its founder, Sylvio Lima. The
               roadmap and changelog are public.
             </p>
-            <p className="mt-6 flex flex-wrap gap-x-8 gap-y-2">
-              <TextLink href="/about">About Orgaflow</TextLink>
-              <TextLink href="/roadmap">See the roadmap</TextLink>
+            <p className="mt-6 flex flex-wrap gap-3">
+              <NextLink
+                href="/about"
+                className="inline-flex h-10 items-center rounded-lg bg-white px-4 text-sm font-semibold text-primary transition-colors hover:bg-white/90"
+              >
+                About Orgaflow
+              </NextLink>
+              <NextLink
+                href="/roadmap"
+                className="inline-flex h-10 items-center rounded-lg border border-white/30 px-4 text-sm font-medium text-white transition-colors hover:bg-white/10"
+              >
+                See the roadmap
+              </NextLink>
             </p>
           </Reveal>
         </div>
@@ -443,42 +554,50 @@ export default function LandingPage() {
       {/* ------------------------------------------------------------ */}
       {/* Plans                                                         */}
       {/* ------------------------------------------------------------ */}
-      <section className="border-t border-border">
-        <div className="mx-auto max-w-6xl px-6 py-24 sm:py-28">
-          <Reveal className="flex flex-wrap items-end justify-between gap-4">
-            <SectionHeading eyebrow="Pricing" title="Plans for every stage" />
-            <TextLink href="/pricing">Compare all plans</TextLink>
+      <section className="bg-muted/50">
+        <div className="mx-auto max-w-6xl px-6 py-20 sm:py-28">
+          <Reveal>
+            <SectionHeading
+              align="center"
+              eyebrow="Pricing"
+              title="Plans for every stage"
+            />
           </Reveal>
-          <ul className="mt-12 grid md:grid-cols-3">
+          <ul className="mx-auto mt-12 grid max-w-5xl gap-5 md:grid-cols-3 md:items-center">
             {PLANS.map(({ name, price, note, points, featured }, i) => (
               <Reveal
                 as="li"
                 key={name}
                 delay={i * 60}
                 className={cn(
-                  "border-t-2 py-6 md:px-6",
-                  featured ? "border-primary" : "border-foreground/20",
-                  i === 0 && "md:pl-0",
-                  i > 0 && "md:border-l md:border-l-border",
+                  "relative flex flex-col rounded-2xl border bg-card p-7",
+                  featured
+                    ? "border-primary shadow-primary md:py-10"
+                    : "border-border shadow-card",
                 )}
               >
-                <div className="flex items-baseline justify-between gap-3">
-                  <h3 className="font-medium text-foreground">{name}</h3>
-                  {featured ? (
-                    <span className="kicker !text-primary">Most popular</span>
-                  ) : null}
-                </div>
-                <p className="mt-4 font-display text-5xl leading-none">
+                {featured ? (
+                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
+                    Most popular
+                  </span>
+                ) : null}
+                <h3 className="text-lg font-semibold text-foreground">
+                  {name}
+                </h3>
+                <p className="mt-4 text-4xl font-semibold tracking-tight text-foreground">
                   {price}
                 </p>
-                <p className="mt-2 text-sm text-muted-foreground">{note}</p>
-                <ul className="mt-6 flex flex-col gap-2 text-sm">
+                <p className="mt-1 text-sm text-muted-foreground">{note}</p>
+                <ul className="mt-6 flex flex-col gap-3 border-t border-border pt-6 text-sm">
                   {points.map((point) => (
-                    <li key={point} className="flex items-start gap-2">
-                      <Check
-                        aria-hidden
-                        className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-                      />
+                    <li key={point} className="flex items-center gap-2.5">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-primary">
+                        <Check
+                          aria-hidden
+                          className="h-3 w-3"
+                          strokeWidth={3}
+                        />
+                      </span>
                       {point}
                     </li>
                   ))}
@@ -486,26 +605,38 @@ export default function LandingPage() {
               </Reveal>
             ))}
           </ul>
+          <p className="mt-10 text-center">
+            <TextLink href="/pricing">Compare all plans</TextLink>
+          </p>
         </div>
       </section>
 
       {/* ------------------------------------------------------------ */}
       {/* FAQ                                                           */}
       {/* ------------------------------------------------------------ */}
-      <section className="border-t border-border">
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-24 sm:py-28 lg:grid-cols-[1fr_2fr]">
-          <SectionHeading eyebrow="FAQ" title="Common questions" />
-          <div className="border-b border-border">
+      <section>
+        <div className="mx-auto max-w-3xl px-6 py-20 sm:py-28">
+          <SectionHeading
+            align="center"
+            eyebrow="FAQ"
+            title="Common questions"
+          />
+          <div className="mt-12 flex flex-col gap-3">
             {HOME_FAQS.map(({ q, a }) => (
-              <details key={q} className="group border-t border-border">
-                <summary className="flex cursor-pointer list-none items-start justify-between gap-6 py-5 text-lg text-foreground [&::-webkit-details-marker]:hidden">
+              <details
+                key={q}
+                className="group rounded-xl border border-border bg-card shadow-card open:shadow-card-hover"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 px-5 py-4 font-medium text-foreground [&::-webkit-details-marker]:hidden">
                   {q}
-                  <Plus
-                    aria-hidden
-                    className="mt-1 h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200 group-open:rotate-45"
-                  />
+                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground transition-colors group-open:bg-primary group-open:text-primary-foreground">
+                    <Plus
+                      aria-hidden
+                      className="h-4 w-4 transition-transform duration-200 group-open:rotate-45"
+                    />
+                  </span>
                 </summary>
-                <p className="-mt-1 max-w-2xl pb-6 pr-8 leading-relaxed text-muted-foreground">
+                <p className="px-5 pb-5 leading-relaxed text-muted-foreground">
                   {a}
                 </p>
               </details>

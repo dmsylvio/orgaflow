@@ -115,7 +115,7 @@ export function PendingReceiptField({
         onClick={() => inputRef.current?.click()}
         className="flex w-full items-center gap-3 rounded-lg border border-dashed border-border bg-muted/30 p-4 transition-colors hover:bg-muted/50"
       >
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-background">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
           <Upload className="h-4 w-4 text-muted-foreground" />
         </div>
         <div className="text-left">
@@ -130,7 +130,7 @@ export function PendingReceiptField({
           {pendingFiles.map((file, i) => (
             <li
               key={`${file.name}-${i}`}
-              className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm"
+              className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm"
             >
               <Paperclip className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
               <span className="min-w-0 flex-1 truncate text-foreground">
@@ -218,7 +218,7 @@ export function FullReceiptField({ expenseId }: { expenseId: string }) {
         disabled={uploading}
         className="flex w-full items-center gap-3 rounded-lg border border-dashed border-border bg-muted/30 p-4 transition-colors hover:bg-muted/50 disabled:opacity-60"
       >
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-background">
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
           {uploading ? (
             <Spinner className="h-4 w-4 text-primary" />
           ) : (
@@ -246,7 +246,7 @@ export function FullReceiptField({ expenseId }: { expenseId: string }) {
           {files.map((file) => (
             <li
               key={file.id}
-              className="flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm"
+              className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-sm"
             >
               {file.mimeType.startsWith("image/") ? (
                 <Paperclip className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
@@ -329,7 +329,7 @@ function ExpenseFormFields({
           id="ef-category"
           value={categoryId}
           onChange={(e) => setCategoryId(e.target.value)}
-          className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         >
           <option value="">— None —</option>
           {categories.map((c) => (
@@ -369,7 +369,7 @@ function ExpenseFormFields({
           id="ef-customer"
           value={customerId}
           onChange={(e) => setCustomerId(e.target.value)}
-          className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         >
           <option value="">— None —</option>
           {customers.map((c) => (
@@ -386,7 +386,7 @@ function ExpenseFormFields({
           id="ef-mode"
           value={paymentModeId}
           onChange={(e) => setPaymentModeId(e.target.value)}
-          className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          className="flex h-9 w-full rounded-lg border border-input bg-transparent px-3 py-1 text-sm shadow-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         >
           <option value="">— None —</option>
           {paymentModes.map((m) => (

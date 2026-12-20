@@ -596,7 +596,7 @@ function ManualLinkSection({
                 setLinkType(e.target.value as "invoice" | "estimate");
                 setSearch("");
               }}
-              className="h-8 rounded-md border border-input bg-transparent px-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+              className="h-8 rounded-lg border border-input bg-transparent px-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
             >
               {canViewInvoices ? (
                 <option value="invoice">Invoice</option>
@@ -788,7 +788,7 @@ function AddTaskDialog({
                     id="at-priority"
                     value={priority}
                     onChange={(e) => setPriority(e.target.value as Priority)}
-                    className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm text-foreground shadow-xs focus:outline-none focus:ring-1 focus:ring-ring"
+                    className="h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm text-foreground shadow-xs focus:outline-none focus:ring-1 focus:ring-ring"
                   >
                     {PRIORITIES.map((p) => (
                       <option key={p.value} value={p.value}>
@@ -804,7 +804,7 @@ function AddTaskDialog({
                     id="at-stage"
                     value={stageId}
                     onChange={(e) => setStageId(e.target.value)}
-                    className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm text-foreground shadow-xs focus:outline-none focus:ring-1 focus:ring-ring"
+                    className="h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm text-foreground shadow-xs focus:outline-none focus:ring-1 focus:ring-ring"
                   >
                     {systemStage ? (
                       <option value="">{systemStage.name} (default)</option>
@@ -1063,7 +1063,7 @@ function EditTaskDialog({
                       id="et-priority"
                       value={priority}
                       onChange={(e) => setPriority(e.target.value as Priority)}
-                      className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm text-foreground shadow-xs focus:outline-none focus:ring-1 focus:ring-ring"
+                      className="h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm text-foreground shadow-xs focus:outline-none focus:ring-1 focus:ring-ring"
                     >
                       {PRIORITIES.map((p) => (
                         <option key={p.value} value={p.value}>
@@ -1079,7 +1079,7 @@ function EditTaskDialog({
                       id="et-stage"
                       value={stageId}
                       onChange={(e) => setStageId(e.target.value)}
-                      className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm text-foreground shadow-xs focus:outline-none focus:ring-1 focus:ring-ring"
+                      className="h-9 w-full rounded-lg border border-input bg-transparent px-3 text-sm text-foreground shadow-xs focus:outline-none focus:ring-1 focus:ring-ring"
                     >
                       {systemStage ? (
                         <option value="">{systemStage.name} (default)</option>

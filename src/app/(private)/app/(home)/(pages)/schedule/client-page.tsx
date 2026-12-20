@@ -269,7 +269,7 @@ export default function ScheduleClientPage() {
                             type="button"
                             onClick={() => setSelectedId(appointment.id)}
                             className={cn(
-                              "flex w-full items-start gap-1.5 rounded-md border-l-2 py-1.5 pl-2 pr-1.5 text-left transition-colors",
+                              "flex w-full items-start gap-1.5 rounded-lg border-l-2 py-1.5 pl-2 pr-1.5 text-left transition-colors",
                               statusAccent(appointment.status),
                             )}
                           >
@@ -296,7 +296,7 @@ export default function ScheduleClientPage() {
                             onClick={() =>
                               setSelectedId(dayAppointments[3]?.id ?? null)
                             }
-                            className="w-full rounded-md px-2 py-1 text-left text-[10px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+                            className="w-full rounded-lg px-2 py-1 text-left text-[10px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                           >
                             +{dayAppointments.length - 3} more
                           </button>

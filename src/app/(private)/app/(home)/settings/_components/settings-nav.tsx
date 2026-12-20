@@ -19,15 +19,18 @@ export function SettingsNav() {
 
   return (
     <>
-      <aside className="hidden w-52 shrink-0 border-r border-border md:block">
+      <aside className="hidden w-60 shrink-0 border-r border-border bg-card md:block">
         <nav
           aria-label="Settings sections"
-          className="sticky top-0 flex flex-col gap-px px-2 py-4"
+          className="sticky top-0 flex flex-col gap-0.5 px-3 py-6"
         >
+          <p className="px-3 pb-2 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground/80">
+            Settings
+          </p>
           {isPending ? (
             <div className="flex flex-col gap-1 px-1">
               {[0, 1, 2, 3, 4].map((i) => (
-                <div key={i} className="app-shimmer h-7 rounded-sm" />
+                <div key={i} className="app-shimmer h-9 rounded-lg" />
               ))}
             </div>
           ) : null}
@@ -44,9 +47,9 @@ export function SettingsNav() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-8 items-center rounded-sm px-2 text-sm transition-colors",
+                  "flex h-9 items-center rounded-lg px-3 text-sm transition-colors",
                   active
-                    ? "bg-card font-medium text-foreground shadow-[0_0_0_1px_hsl(var(--border))]"
+                    ? "bg-accent font-medium text-accent-foreground"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
@@ -60,7 +63,7 @@ export function SettingsNav() {
       {items && items.length > 0 ? (
         <nav
           aria-label="Settings sections"
-          className="flex shrink-0 gap-4 overflow-x-auto border-b border-border px-4 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
+          className="flex shrink-0 gap-5 overflow-x-auto border-b border-border bg-card px-4 [scrollbar-width:none] md:hidden [&::-webkit-scrollbar]:hidden"
         >
           {items.map((item) => {
             const active = isNavItemActive(pathname, item.href);
@@ -72,7 +75,7 @@ export function SettingsNav() {
                 className={cn(
                   "-mb-px shrink-0 whitespace-nowrap border-b-2 py-2.5 text-sm transition-colors",
                   active
-                    ? "border-foreground font-medium text-foreground"
+                    ? "border-primary font-medium text-primary"
                     : "border-transparent text-muted-foreground hover:text-foreground",
                 )}
               >
