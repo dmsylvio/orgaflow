@@ -85,7 +85,7 @@ body:has(.app-frame) {
 
   /* Page gutter for the panel. Applied once by the route layouts. */
   .app-page {
-    @apply mx-auto w-full max-w-7xl px-4 py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6 md:px-8 md:py-8;
+    @apply w-full px-4 py-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] sm:px-6 md:px-8 md:py-8;
   }
 
   /* Tabular figures: amounts, counts, document numbers, dates. */
