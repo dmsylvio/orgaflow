@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CalendarDays,
+  Check,
   Clock3,
   FileText,
   Link2,
@@ -11,12 +12,14 @@ import {
   Pencil,
   Plus,
   Receipt,
+  Search,
   Trash2,
   X,
 } from "lucide-react";
 import NextLink from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { PageHeader } from "@/components/app/page-header";
+import { StatusPill, type StatusTone } from "@/components/app/status-pill";
 import { usePlanCheck } from "@/components/plan-gate";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -514,6 +517,61 @@ function LinkedDocumentSection({
 // ManualLinkSection — lets users on manual tasks link an invoice or estimate
 // ---------------------------------------------------------------------------
 
+type LinkDocType = "invoice" | "estimate";
+
+const LINK_STATUS: Record<string, { label: string; tone: StatusTone }> = {
+  DRAFT: { label: "Draft", tone: "slate" },
+  PENDING: { label: "Pending", tone: "slate" },
+  SENT: { label: "Sent", tone: "blue" },
+  VIEWED: { label: "Viewed", tone: "violet" },
+  APPROVED: { label: "Approved", tone: "emerald" },
+  REJECTED: { label: "Rejected", tone: "rose" },
+  EXPIRED: { label: "Expired", tone: "zinc" },
+  PARTIALLY_PAID: { label: "Partly paid", tone: "amber" },
+  PAID: { label: "Paid", tone: "emerald" },
+  OVERDUE: { label: "Overdue", tone: "rose" },
+  VOID: { label: "Void", tone: "zinc" },
+  CANCELLED: { label: "Cancelled", tone: "zinc" },
+};
+
+type LinkOption = {
+  id: string;
+  number: string;
+  customerName: string;
+  status: string;
+  amount: string | null;
+};
+
+function LinkStatus({ status }: { status: string }) {
+  const cfg = LINK_STATUS[status] ?? { label: status, tone: "slate" as const };
+  return <StatusPill tone={cfg.tone}>{cfg.label}</StatusPill>;
+}
+
+function DocIcon({
+  type,
+  className,
+}: {
+  type: LinkDocType;
+  className?: string;
+}) {
+  const Icon = type === "invoice" ? Receipt : FileText;
+  return (
+    <span
+      className={cn(
+        "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
+        type === "invoice"
+          ? "bg-indigo-50 text-indigo-600"
+          : "bg-sky-50 text-sky-600",
+        className,
+      )}
+    >
+      <Icon aria-hidden className="h-4 w-4" />
+    </span>
+  );
+}
+
+const MAX_LINK_RESULTS = 50;
+
 function ManualLinkSection({
   currentId,
   currentType,
@@ -521,8 +579,8 @@ function ManualLinkSection({
   onRemove,
 }: {
   currentId: string | null;
-  currentType: "invoice" | "estimate" | null;
-  onLink: (id: string, type: "invoice" | "estimate") => void;
+  currentType: LinkDocType | null;
+  onLink: (id: string, type: LinkDocType) => void;
   onRemove: () => void;
 }) {
   const trpc = useTRPC();
@@ -531,128 +589,258 @@ function ManualLinkSection({
   const permissions = session?.ability.permissions ?? [];
   const canViewInvoices = isOwner || permissions.includes("invoice:view");
   const canViewEstimates = isOwner || permissions.includes("estimate:view");
-  const availableTypes = [
+  const availableTypes: LinkDocType[] = [
     ...(canViewInvoices ? (["invoice"] as const) : []),
     ...(canViewEstimates ? (["estimate"] as const) : []),
   ];
-  const [linkType, setLinkType] = useState<"invoice" | "estimate">(
-    currentType ?? (canViewInvoices ? "invoice" : "estimate"),
+
+  const [preferredType, setPreferredType] = useState<LinkDocType>(
+    currentType ?? "invoice",
   );
   const [search, setSearch] = useState("");
+  const [picking, setPicking] = useState(false);
 
-  useEffect(() => {
-    if (availableTypes.length > 0 && !availableTypes.includes(linkType)) {
-      setLinkType(availableTypes[0]);
-    }
-  }, [availableTypes, linkType]);
+  // Fall back to a type the member can see, without an effect.
+  const linkType = availableTypes.includes(preferredType)
+    ? preferredType
+    : (availableTypes[0] ?? preferredType);
 
-  const { data: invoices = [] } = useQuery({
+  const { data: invoices = [], isPending: invoicesPending } = useQuery({
     ...trpc.invoices.list.queryOptions(),
     enabled: canViewInvoices,
   });
-  const { data: estimates = [] } = useQuery({
+  const { data: estimates = [], isPending: estimatesPending } = useQuery({
     ...trpc.estimates.list.queryOptions(),
     enabled: canViewEstimates,
   });
 
-  const invoiceOptions = invoices.filter(
-    (inv) =>
-      !search ||
-      inv.invoiceNumber.toLowerCase().includes(search.toLowerCase()) ||
-      inv.customer.displayName.toLowerCase().includes(search.toLowerCase()),
-  );
+  const toOption = (
+    doc: (typeof invoices)[number] | (typeof estimates)[number],
+    number: string,
+  ): LinkOption => ({
+    id: doc.id,
+    number,
+    customerName: doc.customer.displayName,
+    status: doc.status,
+    amount:
+      doc.total !== null && doc.total !== undefined
+        ? formatCurrencyDisplay(String(doc.total), doc.currency)
+        : null,
+  });
 
-  const estimateOptions = estimates.filter(
-    (est) =>
-      !search ||
-      est.estimateNumber.toLowerCase().includes(search.toLowerCase()) ||
-      est.customer.displayName.toLowerCase().includes(search.toLowerCase()),
-  );
+  const optionsByType: Record<LinkDocType, LinkOption[]> = {
+    invoice: invoices.map((inv) => toOption(inv, inv.invoiceNumber)),
+    estimate: estimates.map((est) => toOption(est, est.estimateNumber)),
+  };
 
-  const options = linkType === "invoice" ? invoiceOptions : estimateOptions;
+  const query = search.trim().toLowerCase();
+  const allOptions = optionsByType[linkType];
+  const filtered = query
+    ? allOptions.filter(
+        (opt) =>
+          opt.number.toLowerCase().includes(query) ||
+          opt.customerName.toLowerCase().includes(query),
+      )
+    : allOptions;
+  const visible = filtered.slice(0, MAX_LINK_RESULTS);
+  const loading = linkType === "invoice" ? invoicesPending : estimatesPending;
 
-  return (
-    <div className="space-y-2 rounded-xl border border-border bg-muted/20 p-3">
-      <div className="flex items-center justify-between">
-        <p className="text-xs font-semibold text-muted-foreground">
-          Link document
+  const current =
+    currentId && currentType
+      ? optionsByType[currentType].find((opt) => opt.id === currentId)
+      : undefined;
+
+  if (availableTypes.length === 0) {
+    return (
+      <div className="rounded-lg border border-dashed border-border px-4 py-3">
+        <p className="text-sm text-muted-foreground">
+          You can work with tasks, but linking invoices or estimates requires
+          document view permission.
         </p>
-        {currentId && currentType ? (
-          <button
-            type="button"
-            onClick={onRemove}
-            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive"
-          >
-            <X className="h-3 w-3" /> Remove link
-          </button>
-        ) : null}
       </div>
-      {availableTypes.length > 0 ? (
-        <>
-          <div className="flex gap-2">
-            <select
-              value={linkType}
-              onChange={(e) => {
-                setLinkType(e.target.value as "invoice" | "estimate");
-                setSearch("");
-              }}
-              className="h-8 rounded-lg border border-input bg-transparent px-2 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
-            >
-              {canViewInvoices ? (
-                <option value="invoice">Invoice</option>
-              ) : null}
-              {canViewEstimates ? (
-                <option value="estimate">Estimate</option>
-              ) : null}
-            </select>
-            <Input
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by number or customer…"
-              className="h-8 text-xs"
-            />
-          </div>
-          <div className="max-h-40 overflow-y-auto space-y-1">
-            {options.slice(0, 20).map((opt) => {
-              const id = opt.id;
-              const number =
-                linkType === "invoice"
-                  ? (opt as (typeof invoices)[0]).invoiceNumber
-                  : (opt as (typeof estimates)[0]).estimateNumber;
-              const customerName = opt.customer.displayName;
-              const isCurrent = currentId === id && currentType === linkType;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => onLink(id, linkType)}
-                  className={cn(
-                    "flex w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-xs transition-colors",
-                    isCurrent
-                      ? "bg-primary/10 text-primary font-medium"
-                      : "hover:bg-accent text-foreground",
-                  )}
-                >
-                  <span>{number}</span>
-                  <span className="text-muted-foreground">{customerName}</span>
-                </button>
-              );
-            })}
-            {options.length === 0 ? (
-              <p className="px-3 py-2 text-xs text-muted-foreground">
-                No results.
-              </p>
-            ) : null}
-          </div>
-        </>
-      ) : (
-        <div className="rounded-lg border border-dashed border-border px-3 py-2">
-          <p className="text-xs text-muted-foreground">
-            You can work with tasks, but linking invoices or estimates requires
-            document view permission.
+    );
+  }
+
+  // A document is linked and the picker is closed: show it as a card.
+  if (currentId && currentType && !picking) {
+    return (
+      <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-3 shadow-card">
+        <DocIcon type={currentType} />
+        <div className="min-w-0 flex-1">
+          <p className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-semibold text-foreground">
+              {current?.number ??
+                (currentType === "invoice" ? "Invoice" : "Estimate")}
+            </span>
+            {current ? <LinkStatus status={current.status} /> : null}
+          </p>
+          <p className="truncate text-xs text-muted-foreground">
+            {current
+              ? [current.customerName, current.amount]
+                  .filter(Boolean)
+                  .join(" · ")
+              : `Linked ${currentType}`}
           </p>
         </div>
-      )}
+        <div className="flex shrink-0 items-center gap-1">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setPreferredType(currentType);
+              setPicking(true);
+            }}
+          >
+            Change
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            onClick={onRemove}
+            aria-label="Remove linked document"
+            className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+          >
+            <X />
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
+      <div className="space-y-3 border-b border-border p-3">
+        <div className="flex items-center justify-between gap-2">
+          {availableTypes.length > 1 ? (
+            <div
+              role="tablist"
+              aria-label="Document type"
+              className="inline-flex rounded-lg bg-muted p-1"
+            >
+              {availableTypes.map((type) => (
+                <button
+                  key={type}
+                  type="button"
+                  role="tab"
+                  aria-selected={linkType === type}
+                  onClick={() => {
+                    setPreferredType(type);
+                    setSearch("");
+                  }}
+                  className={cn(
+                    "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all",
+                    linkType === type
+                      ? "bg-card text-foreground shadow-card"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {type === "invoice" ? "Invoices" : "Estimates"}
+                  <span className="rounded-full bg-muted px-1.5 text-[10px] tabular-nums text-muted-foreground">
+                    {optionsByType[type].length}
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm font-medium text-foreground">
+              {linkType === "invoice" ? "Invoices" : "Estimates"}
+            </p>
+          )}
+          {picking ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                setPicking(false);
+                setSearch("");
+              }}
+            >
+              Cancel
+            </Button>
+          ) : null}
+        </div>
+        <div className="relative">
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+          />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Search by number or customer…"
+            aria-label={`Search ${linkType === "invoice" ? "invoices" : "estimates"}`}
+            className="pl-9"
+          />
+        </div>
+      </div>
+
+      <ul className="max-h-72 divide-y divide-border overflow-y-auto">
+        {loading ? (
+          <li className="flex items-center gap-2 px-4 py-6 text-sm text-muted-foreground">
+            <Spinner className="size-4 text-primary" label="Loading" />
+            Loading…
+          </li>
+        ) : visible.length === 0 ? (
+          <li className="px-4 py-8 text-center text-sm text-muted-foreground">
+            {query
+              ? "Nothing matches your search."
+              : `No ${linkType === "invoice" ? "invoices" : "estimates"} yet.`}
+          </li>
+        ) : (
+          visible.map((opt) => {
+            const isCurrent = currentId === opt.id && currentType === linkType;
+            return (
+              <li key={opt.id}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onLink(opt.id, linkType);
+                    setPicking(false);
+                    setSearch("");
+                  }}
+                  className={cn(
+                    "flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors",
+                    isCurrent ? "bg-accent" : "hover:bg-muted/60",
+                  )}
+                >
+                  <DocIcon type={linkType} className="h-8 w-8" />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-medium text-foreground">
+                      {opt.number}
+                    </span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {opt.customerName}
+                    </span>
+                  </span>
+                  <span className="flex shrink-0 flex-col items-end gap-1">
+                    {opt.amount ? (
+                      <span className="text-sm tabular-nums text-foreground">
+                        {opt.amount}
+                      </span>
+                    ) : null}
+                    <LinkStatus status={opt.status} />
+                  </span>
+                  {isCurrent ? (
+                    <Check
+                      aria-hidden
+                      className="h-4 w-4 shrink-0 text-primary"
+                    />
+                  ) : null}
+                </button>
+              </li>
+            );
+          })
+        )}
+      </ul>
+      {filtered.length > MAX_LINK_RESULTS ? (
+        <p className="border-t border-border bg-muted/40 px-4 py-2 text-xs text-muted-foreground">
+          Showing {MAX_LINK_RESULTS} of {filtered.length}. Search to narrow it
+          down.
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -1024,15 +1212,17 @@ function EditTaskDialog({
 
               {/* Manual link section */}
               {task.sourceType === "manual" ? (
-                <div className="app-card p-4">
-                  <div className="flex items-center gap-1.5">
-                    <Link2 className="h-3.5 w-3.5 text-muted-foreground" />
-                    <Label className="text-xs font-semibold text-muted-foreground">
+                <div>
+                  <div className="mb-2 flex items-center gap-1.5">
+                    <Link2 className="h-4 w-4 text-muted-foreground" />
+                    <Label className="text-sm font-medium text-foreground">
                       Linked document{" "}
-                      <span className="font-normal">(optional)</span>
+                      <span className="text-xs font-normal text-muted-foreground">
+                        (optional)
+                      </span>
                     </Label>
                   </div>
-                  <div className="mt-3">
+                  <div>
                     <ManualLinkSection
                       currentId={linkedDocumentId}
                       currentType={linkedDocumentType}

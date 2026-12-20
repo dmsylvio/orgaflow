@@ -1,8 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { Braces, ChevronDown, Pencil, Plus, Trash2 } from "lucide-react";
+import { useRef, useState } from "react";
 import { PlanGate, usePlanCheck } from "@/components/plan-gate";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,6 +13,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
@@ -194,16 +201,187 @@ function NativeSelect({
 }
 
 // ---------------------------------------------------------------------------
-// Helpers hint
+// Template fields: pick placeholders from a list instead of typing them
 // ---------------------------------------------------------------------------
 
-const PLACEHOLDERS_HINT = (
-  <p className="text-xs text-muted-foreground">
-    Placeholders: <code className="tabular-nums">{"{{invoice.number}}"}</code>{" "}
-    <code className="tabular-nums">{"{{estimate.number}}"}</code>{" "}
-    <code className="tabular-nums">{"{{customer.name}}"}</code>
-  </p>
-);
+type TemplateToken = {
+  token: string;
+  label: string;
+  example: string;
+  docs: readonly TriggerDoc[];
+};
+
+/** Placeholders the server fills in (see run-workflow-automations.ts). */
+const TEMPLATE_TOKENS: readonly TemplateToken[] = [
+  {
+    token: "{{invoice.number}}",
+    label: "Invoice number",
+    example: "INV-0042",
+    docs: ["invoice"],
+  },
+  {
+    token: "{{estimate.number}}",
+    label: "Estimate number",
+    example: "EST-0042",
+    docs: ["estimate"],
+  },
+  {
+    token: "{{customer.name}}",
+    label: "Customer name",
+    example: "Maple Street Bakery",
+    docs: ["invoice", "estimate"],
+  },
+];
+
+function tokensFor(doc: TriggerDoc) {
+  return TEMPLATE_TOKENS.filter((t) => t.docs.includes(doc));
+}
+
+function renderPreview(template: string) {
+  return TEMPLATE_TOKENS.reduce(
+    (text, t) => text.replaceAll(t.token, t.example),
+    template,
+  );
+}
+
+/** Shows a template with its placeholders as readable tags. */
+function TemplateText({ text }: { text: string }) {
+  const parts = text.split(/(\{\{\s*[\w.]+\s*\}\})/g);
+  return (
+    <>
+      {parts.map((part, i) => {
+        const token = TEMPLATE_TOKENS.find(
+          (t) => t.token === part.replace(/\s+/g, ""),
+        );
+        if (!token) return part;
+        return (
+          <span
+            // biome-ignore lint/suspicious/noArrayIndexKey: parts are positional
+            key={i}
+            className="mx-0.5 inline-flex rounded-md bg-accent px-1.5 py-px text-[0.8em] font-medium text-accent-foreground"
+          >
+            {token.label}
+          </span>
+        );
+      })}
+    </>
+  );
+}
+
+function TemplateField({
+  id,
+  label,
+  optional,
+  doc,
+  value,
+  onChange,
+  multiline,
+  placeholder,
+  autoFocus,
+}: {
+  id: string;
+  label: string;
+  optional?: boolean;
+  doc: TriggerDoc;
+  value: string;
+  onChange: (value: string) => void;
+  multiline?: boolean;
+  placeholder?: string;
+  autoFocus?: boolean;
+}) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const tokens = tokensFor(doc);
+
+  function insert(token: string) {
+    const el = multiline ? textareaRef.current : inputRef.current;
+    const start = el?.selectionStart ?? value.length;
+    const end = el?.selectionEnd ?? value.length;
+    const before = value.slice(0, start);
+    const spacer = before && !/\s$/.test(before) ? " " : "";
+    const inserted = `${spacer}${token}`;
+    onChange(before + inserted + value.slice(end));
+    requestAnimationFrame(() => {
+      if (!el) return;
+      el.focus();
+      const pos = start + inserted.length;
+      el.setSelectionRange(pos, pos);
+    });
+  }
+
+  const preview = value.trim() ? renderPreview(value) : "";
+
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-end justify-between gap-2">
+        <Label htmlFor={id}>
+          {label}
+          {optional ? (
+            <span className="ml-1 text-xs font-normal text-muted-foreground">
+              (optional)
+            </span>
+          ) : null}
+        </Label>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="h-7 gap-1 px-2 text-xs"
+            >
+              <Braces />
+              Insert field
+              <ChevronDown className="!size-3 text-muted-foreground" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-64">
+            <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+              Filled in when the task is created
+            </DropdownMenuLabel>
+            {tokens.map((t) => (
+              <DropdownMenuItem
+                key={t.token}
+                onSelect={() => insert(t.token)}
+                className="flex-col items-start gap-0.5"
+              >
+                <span className="text-sm font-medium">{t.label}</span>
+                <span className="text-xs text-muted-foreground">
+                  e.g. {t.example}
+                </span>
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+      {multiline ? (
+        <Textarea
+          ref={textareaRef}
+          id={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          rows={3}
+        />
+      ) : (
+        <Input
+          ref={inputRef}
+          id={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          autoFocus={autoFocus}
+        />
+      )}
+      {preview ? (
+        <p className="rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
+          <span className="font-medium text-foreground">Preview: </span>
+          {preview}
+        </p>
+      ) : null}
+    </div>
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Create Dialog
@@ -322,31 +500,24 @@ function CreateRuleDialog({
           {/* Action */}
           <div className="space-y-3">
             <p className="app-th">Action — Create Task</p>
-            <div className="space-y-1.5">
-              <Label htmlFor="cr-title">Title template</Label>
-              <Input
-                id="cr-title"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Follow up on {{invoice.number}}"
-                autoFocus
-              />
-              {PLACEHOLDERS_HINT}
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="cr-desc">
-                Description template{" "}
-                <span className="text-xs text-muted-foreground">
-                  (optional)
-                </span>
-              </Label>
-              <Textarea
-                id="cr-desc"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows={3}
-              />
-            </div>
+            <TemplateField
+              id="cr-title"
+              label="Task title"
+              doc={doc}
+              value={title}
+              onChange={setTitle}
+              placeholder="e.g. Follow up with the customer"
+              autoFocus
+            />
+            <TemplateField
+              id="cr-desc"
+              label="Task description"
+              optional
+              multiline
+              doc={doc}
+              value={description}
+              onChange={setDescription}
+            />
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="cr-stage">Stage</Label>
@@ -523,30 +694,23 @@ function EditRuleDialog({
           {/* Action */}
           <div className="space-y-3">
             <p className="app-th">Action — Create Task</p>
-            <div className="space-y-1.5">
-              <Label htmlFor="er-title">Title template</Label>
-              <Input
-                id="er-title"
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                autoFocus
-              />
-              {PLACEHOLDERS_HINT}
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="er-desc">
-                Description template{" "}
-                <span className="text-xs text-muted-foreground">
-                  (optional)
-                </span>
-              </Label>
-              <Textarea
-                id="er-desc"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                rows={3}
-              />
-            </div>
+            <TemplateField
+              id="er-title"
+              label="Task title"
+              doc={doc}
+              value={title}
+              onChange={setTitle}
+              autoFocus
+            />
+            <TemplateField
+              id="er-desc"
+              label="Task description"
+              optional
+              multiline
+              doc={doc}
+              value={description}
+              onChange={setDescription}
+            />
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="er-stage">Stage</Label>
@@ -667,7 +831,7 @@ function RuleRow({
       </td>
       <td className="py-3 px-2">
         <p className="text-sm font-medium text-foreground truncate max-w-xs">
-          {rule.taskTitleTemplate}
+          <TemplateText text={rule.taskTitleTemplate} />
         </p>
         <p className="text-xs text-muted-foreground mt-0.5">
           {docLabel(rule.triggerDocument)}{" "}
