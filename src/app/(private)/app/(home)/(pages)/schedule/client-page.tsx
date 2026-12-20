@@ -8,8 +8,11 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  Clock,
+  ExternalLink,
   MapPin,
   MoreHorizontal,
+  Package,
   Pencil,
   Plus,
   Receipt,
@@ -48,7 +51,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 import {
   type CurrencyFormat,
@@ -75,6 +77,7 @@ export default function ScheduleClientPage() {
   const [createDate, setCreateDate] = useState(() => todayIn(timezone));
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [dayListDate, setDayListDate] = useState<string | null>(null);
 
   const grid = useMemo(
     () => buildMonthGrid(cursor.year, cursor.month),
@@ -265,27 +268,11 @@ export default function ScheduleClientPage() {
                     <ul className="flex flex-col gap-1.5">
                       {dayAppointments.slice(0, 3).map((appointment) => (
                         <li key={appointment.id}>
-                          <button
-                            type="button"
-                            onClick={() => setSelectedId(appointment.id)}
-                            className={cn(
-                              "flex w-full items-start gap-1.5 rounded-lg border-l-2 py-1.5 pl-2 pr-1.5 text-left transition-colors",
-                              statusAccent(appointment.status),
-                            )}
-                          >
-                            {!appointment.allDay ? (
-                              <span className="shrink-0 pt-px text-[10px] font-semibold tabular-nums opacity-70">
-                                {formatInTimeZone(
-                                  appointment.startsAt,
-                                  timezone,
-                                  "HH:mm",
-                                )}
-                              </span>
-                            ) : null}
-                            <span className="truncate text-[11px] font-medium leading-4">
-                              {appointment.customerName}
-                            </span>
-                          </button>
+                          <AppointmentChip
+                            appointment={appointment}
+                            timezone={timezone}
+                            onSelect={() => setSelectedId(appointment.id)}
+                          />
                         </li>
                       ))}
 
@@ -293,9 +280,7 @@ export default function ScheduleClientPage() {
                         <li>
                           <button
                             type="button"
-                            onClick={() =>
-                              setSelectedId(dayAppointments[3]?.id ?? null)
-                            }
+                            onClick={() => setDayListDate(day)}
                             className="w-full rounded-lg px-2 py-1 text-left text-[10px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
                           >
                             +{dayAppointments.length - 3} more
@@ -350,6 +335,21 @@ export default function ScheduleClientPage() {
         onSaved={() => setSelectedId(null)}
       />
 
+      <DayListDialog
+        day={dayListDate}
+        appointments={dayListDate ? (byDay.get(dayListDate) ?? []) : []}
+        timezone={timezone}
+        onClose={() => setDayListDate(null)}
+        onSelect={(id) => {
+          setDayListDate(null);
+          setSelectedId(id);
+        }}
+        onAdd={(day) => {
+          setDayListDate(null);
+          openCreate(day);
+        }}
+      />
+
       <AppointmentDetailDialog
         appointment={selected}
         timezone={timezone}
@@ -363,6 +363,151 @@ export default function ScheduleClientPage() {
         }}
       />
     </>
+  );
+}
+
+function AppointmentChip({
+  appointment,
+  timezone,
+  onSelect,
+}: AppointmentChipProps) {
+  const time = appointment.allDay
+    ? "All day"
+    : formatInTimeZone(appointment.startsAt, timezone, "HH:mm");
+
+  // Native tooltip: a quick look at the details without opening the dialog.
+  const preview = [
+    appointment.title,
+    appointment.allDay
+      ? "All day"
+      : `${time}–${formatInTimeZone(appointment.endsAt, timezone, "HH:mm")}`,
+    appointment.customerName,
+    appointment.location,
+    appointment.description ? truncate(appointment.description, 160) : null,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      title={preview}
+      className={cn(
+        "flex w-full flex-col gap-0.5 rounded-lg border-l-2 py-1.5 pl-2 pr-1.5 text-left transition-colors",
+        statusAccent(appointment.status),
+      )}
+    >
+      <span className="flex min-w-0 items-center gap-1.5">
+        <span className="shrink-0 text-[10px] font-semibold tabular-nums opacity-70">
+          {time}
+        </span>
+        <span className="truncate text-[11px] font-semibold leading-4">
+          {appointment.title}
+        </span>
+      </span>
+      {appointment.customerName ? (
+        <span className="truncate text-[10px] leading-4 opacity-70">
+          {appointment.customerName}
+        </span>
+      ) : null}
+    </button>
+  );
+}
+
+function DayListDialog({
+  day,
+  appointments,
+  timezone,
+  onClose,
+  onSelect,
+  onAdd,
+}: DayListDialogProps) {
+  if (!day) return null;
+
+  const label = formatInTimeZone(
+    new Date(`${day}T12:00:00Z`),
+    "UTC",
+    "EEEE, d MMMM yyyy",
+  );
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent className="flex max-h-[85vh] flex-col sm:max-w-md">
+        <DialogHeader className="shrink-0">
+          <DialogTitle>{label}</DialogTitle>
+          <DialogDescription>
+            {appointments.length === 1
+              ? "1 appointment"
+              : `${appointments.length} appointments`}
+          </DialogDescription>
+        </DialogHeader>
+
+        <DialogBody className="min-h-0 flex-1 overflow-y-auto">
+          <ul className="space-y-2">
+            {appointments.map((appointment) => (
+              <li key={appointment.id}>
+                <button
+                  type="button"
+                  onClick={() => onSelect(appointment.id)}
+                  className={cn(
+                    "flex w-full items-start gap-3 rounded-xl border-l-[3px] px-3 py-2.5 text-left transition-colors",
+                    statusAccent(appointment.status),
+                  )}
+                >
+                  <span className="w-16 shrink-0 pt-0.5 text-xs font-semibold tabular-nums opacity-80">
+                    {appointment.allDay
+                      ? "All day"
+                      : formatInTimeZone(
+                          appointment.startsAt,
+                          timezone,
+                          "HH:mm",
+                        )}
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold">
+                      {appointment.title}
+                    </span>
+                    {appointment.customerName || appointment.location ? (
+                      <span className="block truncate text-xs opacity-75">
+                        {[appointment.customerName, appointment.location]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </span>
+                    ) : null}
+                    {appointment.description ? (
+                      <span className="mt-1 line-clamp-2 block text-xs opacity-70">
+                        {appointment.description}
+                      </span>
+                    ) : null}
+                  </span>
+                  <span
+                    className={cn(
+                      "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.1em]",
+                      statusPill(appointment.status),
+                    )}
+                  >
+                    {statusLabelFor(appointment.status)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </DialogBody>
+
+        <DialogFooter className="shrink-0">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => onAdd(day)}
+          >
+            <Plus className="mr-1.5 h-4 w-4" />
+            Add appointment
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -459,10 +604,11 @@ function AppointmentDetailDialog({
   const canBill = !appointment.invoiceId && appointment.billingMode !== "none";
 
   const isBusy = setStatus.isPending || billNow.isPending || remove.isPending;
-  const statusLabel =
-    APPOINTMENT_STATUS_LABELS[
-      appointment.status as keyof typeof APPOINTMENT_STATUS_LABELS
-    ] ?? appointment.status;
+  const statusLabel = statusLabelFor(appointment.status);
+  const duration = appointment.allDay
+    ? null
+    : formatDuration(appointment.startsAt, appointment.endsAt);
+  const repeats = describeRepeat(appointment);
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -492,11 +638,31 @@ function AppointmentDetailDialog({
           <DialogDescription className="mt-1">
             {appointment.allDay
               ? `${formatInTimeZone(appointment.startsAt, timezone, "EEEE, d MMMM yyyy")} · All day`
-              : `${formatInTimeZone(appointment.startsAt, timezone, "EEEE, d MMMM yyyy")} · ${formatInTimeZone(appointment.startsAt, timezone, "HH:mm")}–${formatInTimeZone(appointment.endsAt, timezone, "HH:mm")}`}
+              : `${formatInTimeZone(appointment.startsAt, timezone, "EEEE, d MMMM yyyy")} · ${formatInTimeZone(appointment.startsAt, timezone, "HH:mm")}–${formatInTimeZone(appointment.endsAt, timezone, "HH:mm")}${duration ? ` (${duration})` : ""}`}
           </DialogDescription>
         </DialogHeader>
 
         <DialogBody className="min-h-0 flex-1 space-y-5 overflow-y-auto">
+          <section className="space-y-2">
+            <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              Description
+            </h3>
+            {appointment.description ? (
+              <p className="whitespace-pre-wrap break-words rounded-xl bg-secondary/50 px-4 py-3 text-sm leading-relaxed text-foreground">
+                {appointment.description}
+              </p>
+            ) : (
+              <button
+                type="button"
+                onClick={onEdit}
+                className="w-full rounded-xl border border-dashed border-border px-4 py-3 text-left text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:bg-accent hover:text-foreground"
+              >
+                No description yet.{" "}
+                <span className="font-medium text-primary">Add one</span>
+              </button>
+            )}
+          </section>
+
           <dl className="divide-y divide-border overflow-hidden rounded-xl ring-1 ring-border">
             {appointment.customerName ? (
               <DetailRow
@@ -510,7 +676,58 @@ function AppointmentDetailDialog({
               <DetailRow
                 icon={<MapPin className="h-4 w-4" />}
                 label="Location"
-                value={appointment.location}
+                value={
+                  <a
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(appointment.location)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1 font-medium text-primary underline-offset-4 hover:underline"
+                  >
+                    {appointment.location}
+                    <ExternalLink className="h-3 w-3 shrink-0" />
+                  </a>
+                }
+              />
+            ) : null}
+
+            {duration ? (
+              <DetailRow
+                icon={<Clock className="h-4 w-4" />}
+                label="Duration"
+                value={duration}
+              />
+            ) : null}
+
+            {repeats ? (
+              <DetailRow
+                icon={<Repeat className="h-4 w-4" />}
+                label="Repeats"
+                value={repeats}
+              />
+            ) : null}
+
+            {appointment.itemName ? (
+              <DetailRow
+                icon={<Package className="h-4 w-4" />}
+                label="Service"
+                value={
+                  <span>
+                    {appointment.itemName}
+                    {appointment.quantity &&
+                    Number(appointment.quantity) !== 1 ? (
+                      <span className="text-muted-foreground">
+                        {" "}
+                        × {formatQuantity(appointment.quantity)}
+                      </span>
+                    ) : null}
+                    {appointment.unitPrice ? (
+                      <span className="block text-xs font-normal text-muted-foreground">
+                        {formatCurrencyDisplay(appointment.unitPrice, currency)}{" "}
+                        each
+                      </span>
+                    ) : null}
+                  </span>
+                }
               />
             ) : null}
 
@@ -537,12 +754,6 @@ function AppointmentDetailDialog({
               />
             ) : null}
           </dl>
-
-          {appointment.description ? (
-            <p className="text-sm leading-relaxed text-muted-foreground">
-              {appointment.description}
-            </p>
-          ) : null}
 
           {appointment.billingBlockedReason ? (
             <div className="flex gap-2.5 rounded-xl bg-amber-50 p-3.5 text-sm text-amber-900 ring-1 ring-amber-200">
@@ -766,11 +977,13 @@ function ScopeOption({ checked, onSelect, title, hint }: ScopeOptionProps) {
 function DetailRow({ icon, label, value }: DetailRowProps) {
   return (
     <div className="flex items-center gap-3 bg-card px-4 py-3">
-      <span className="text-muted-foreground">{icon}</span>
-      <dt className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <span className="shrink-0 text-muted-foreground">{icon}</span>
+      <dt className="shrink-0 text-xs font-medium uppercase tracking-wide text-muted-foreground">
         {label}
       </dt>
-      <dd className="ml-auto text-right text-sm font-medium">{value}</dd>
+      <dd className="ml-auto min-w-0 break-words text-right text-sm font-medium">
+        {value}
+      </dd>
     </div>
   );
 }
@@ -857,6 +1070,82 @@ function addDays(day: string, days: number): string {
   return toDayString(value);
 }
 
+function statusLabelFor(status: string): string {
+  return (
+    APPOINTMENT_STATUS_LABELS[
+      status as keyof typeof APPOINTMENT_STATUS_LABELS
+    ] ?? status
+  );
+}
+
+function truncate(value: string, max: number): string {
+  const flat = value.replace(/\s+/g, " ").trim();
+  return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
+}
+
+function formatDuration(start: Date, end: Date): string | null {
+  const minutes = Math.round(
+    (new Date(end).getTime() - new Date(start).getTime()) / 60000,
+  );
+  if (!Number.isFinite(minutes) || minutes <= 0) return null;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) return `${rest} min`;
+  return rest === 0 ? `${hours} h` : `${hours} h ${rest} min`;
+}
+
+function formatQuantity(value: string): string {
+  return String(Number(value));
+}
+
+const WEEKDAY_NAMES = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+] as const;
+
+/** "Every week on Monday, Thursday · until 31 Dec 2026" */
+function describeRepeat(appointment: Appointment): string | null {
+  if (!appointment.seriesId || !appointment.seriesFrequency) return null;
+
+  const days = (appointment.seriesWeekdays ?? [])
+    .slice()
+    .sort((a, b) => a - b)
+    .map((d) => WEEKDAY_NAMES[d])
+    .filter(Boolean)
+    .join(", ");
+
+  let base: string;
+  switch (appointment.seriesFrequency) {
+    case "daily":
+      base = "Every day";
+      break;
+    case "weekly":
+      base = days ? `Every week on ${days}` : "Every week";
+      break;
+    case "biweekly":
+      base = days ? `Every 2 weeks on ${days}` : "Every 2 weeks";
+      break;
+    case "monthly":
+      base = "Every month";
+      break;
+    default:
+      base = "Repeats";
+  }
+
+  if (!appointment.seriesEndDate) return base;
+  const until = formatInTimeZone(
+    new Date(`${appointment.seriesEndDate}T12:00:00Z`),
+    "UTC",
+    "d MMM yyyy",
+  );
+  return `${base} · until ${until}`;
+}
+
 /** Left accent bar + tint for an appointment chip in the grid. */
 function statusAccent(status: string): string {
   switch (status) {
@@ -925,7 +1214,28 @@ type Appointment = {
   invoiceId: string | null;
   invoiceNumber: string | null;
   billingBlockedReason: string | null;
+  itemName: string | null;
+  quantity: string | null;
+  unitPrice: string | null;
+  seriesFrequency: string | null;
+  seriesWeekdays: number[] | null;
+  seriesEndDate: string | null;
 };
+
+interface AppointmentChipProps {
+  appointment: Appointment;
+  timezone: string;
+  onSelect: () => void;
+}
+
+interface DayListDialogProps {
+  day: string | null;
+  appointments: Appointment[];
+  timezone: string;
+  onClose: () => void;
+  onSelect: (id: string) => void;
+  onAdd: (day: string) => void;
+}
 
 interface SummaryTileProps {
   label: string;

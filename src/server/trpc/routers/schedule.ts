@@ -148,16 +148,24 @@ export const scheduleRouter = createTRPCRouter({
           invoiceId: appointments.invoiceId,
           invoiceNumber: invoices.invoiceNumber,
           billingBlockedReason: appointments.billingBlockedReason,
+          itemName: appointments.itemName,
+          quantity: appointments.quantity,
+          unitPrice: appointments.unitPrice,
+          seriesFrequency: scheduleSeries.frequency,
+          seriesWeekdays: scheduleSeries.weekdays,
+          seriesEndDate: scheduleSeries.endDate,
         })
         .from(appointments)
         .leftJoin(customers, eq(appointments.customerId, customers.id))
         .leftJoin(invoices, eq(appointments.invoiceId, invoices.id))
+        .leftJoin(scheduleSeries, eq(appointments.seriesId, scheduleSeries.id))
         .where(and(...conditions))
         .orderBy(asc(appointments.startsAt));
 
       return rows.map((row) => ({
         ...row,
         total: canSeePrices ? row.total : null,
+        unitPrice: canSeePrices ? row.unitPrice : null,
       }));
     }),
 

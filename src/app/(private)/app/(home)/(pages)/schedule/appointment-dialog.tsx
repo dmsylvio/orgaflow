@@ -378,6 +378,22 @@ export function AppointmentDialog({
                       />
                     </div>
 
+                    <div className="space-y-2">
+                      <Label htmlFor="appointment-notes">
+                        Description{" "}
+                        <span className="text-muted-foreground">
+                          (optional)
+                        </span>
+                      </Label>
+                      <Textarea
+                        id="appointment-notes"
+                        value={form.description}
+                        onChange={(e) => update("description", e.target.value)}
+                        rows={3}
+                        placeholder="What needs to be done, gate code, supplies to bring, parking…"
+                      />
+                    </div>
+
                     <Section label="When">
                       {isEditing ? null : (
                         <div className="grid grid-cols-2 gap-1 rounded-lg bg-secondary p-1">
@@ -604,7 +620,7 @@ export function AppointmentDialog({
                     </Section>
                   </div>
 
-                  {/* ---- Right column: money and notes ---- */}
+                  {/* ---- Right column: money ---- */}
                   <div className="space-y-7">
                     <Section label="Invoicing">
                       <div className="space-y-2">
@@ -733,17 +749,6 @@ export function AppointmentDialog({
                           ) : null}
                         </div>
                       ) : null}
-                    </Section>
-
-                    <Section label="Notes">
-                      <Textarea
-                        id="appointment-notes"
-                        aria-label="Notes"
-                        value={form.description}
-                        onChange={(e) => update("description", e.target.value)}
-                        rows={4}
-                        placeholder="Gate code, supplies to bring, parking…"
-                      />
                     </Section>
                   </div>
                 </div>
