@@ -63,14 +63,14 @@ export function JobTicket() {
 
   return (
     <div className="mx-auto w-full max-w-[29rem]">
-      <div className="flex min-h-[21rem] flex-col rounded-3xl bg-white p-6 text-foreground shadow-[0_20px_50px_-20px_rgba(19,20,42,0.35)] sm:p-7">
+      <div className="flex min-h-[21rem] flex-col rounded-md border border-border bg-card p-6 text-foreground sm:p-7">
         <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
           <div>
             <p className="text-lg font-bold tracking-tight">{stage.doc}</p>
             <p className="text-sm text-muted-foreground">{stage.number}</p>
           </div>
           <span
-            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-semibold ${
+            className={`inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-sm font-medium ${
               stage.done
                 ? "bg-primary text-primary-foreground"
                 : "bg-muted text-foreground"
@@ -115,9 +115,7 @@ export function JobTicket() {
             </div>
             <div className="mt-auto flex items-baseline justify-between pt-5">
               <span className="text-sm font-semibold">Total</span>
-              <span className="text-2xl font-extrabold tracking-tight">
-                $860.00
-              </span>
+              <span className="font-mono text-2xl tabular-nums">$860.00</span>
             </div>
           </div>
         )}
@@ -127,14 +125,14 @@ export function JobTicket() {
         <legend className="sr-only">
           Follow a sample job through Orgaflow
         </legend>
-        <div className="flex rounded-full bg-foreground/10 p-1">
+        <div className="flex rounded-md border border-border bg-card p-0.5">
           {STAGES.map(({ id, label }) => (
             <button
               key={id}
               type="button"
               aria-pressed={id === stageId}
               onClick={() => setStageId(id)}
-              className={`flex-1 rounded-full px-1 py-1.5 text-[13px] font-semibold transition-colors sm:text-sm ${
+              className={`flex-1 rounded-sm px-1 py-1.5 text-[13px] font-semibold transition-colors sm:text-sm ${
                 id === stageId
                   ? "bg-foreground text-background"
                   : "text-foreground hover:bg-foreground/10"

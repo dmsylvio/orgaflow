@@ -190,13 +190,16 @@ export default function FeaturesPage() {
         automations into one panel built for small businesses.
       </PageHero>
 
-      <nav aria-label="Feature sections" className="mx-auto max-w-6xl px-6">
-        <ul className="flex flex-wrap gap-2">
+      <nav
+        aria-label="Feature sections"
+        className="sticky top-14 z-40 border-b border-border bg-background/95 backdrop-blur-sm"
+      >
+        <ul className="mx-auto flex max-w-6xl gap-6 overflow-x-auto px-6 [scrollbar-width:none]">
           {MODULES.map(({ id, eyebrow }) => (
-            <li key={id}>
+            <li key={id} className="shrink-0">
               <a
                 href={`#${id}`}
-                className="inline-flex rounded-full border border-border bg-card px-4 py-2 text-sm font-semibold text-foreground/80 transition-colors hover:border-primary hover:text-primary"
+                className="block py-3 text-sm text-muted-foreground transition-colors hover:text-foreground"
               >
                 {eyebrow}
               </a>
@@ -205,49 +208,46 @@ export default function FeaturesPage() {
         </ul>
       </nav>
 
-      <div className="mx-auto max-w-6xl px-6 py-16">
+      <div className="mx-auto max-w-6xl px-6 pb-8">
         {MODULES.map(
           ({ id, eyebrow, title, body, points, plan, view, caption }, i) => (
             <section
               key={id}
               id={id}
               aria-labelledby={`${id}-title`}
-              className="grid scroll-mt-24 items-center gap-10 py-14 lg:grid-cols-[1fr_1.35fr] lg:gap-14"
+              className={cn(
+                "grid scroll-mt-28 items-center gap-10 py-16 lg:grid-cols-[1fr_1.35fr] lg:gap-14",
+                i > 0 && "border-t border-border",
+              )}
             >
               <Reveal className={cn(i % 2 === 1 && "lg:order-2")}>
                 <Eyebrow>{eyebrow}</Eyebrow>
                 <h2
                   id={`${id}-title`}
-                  className="mt-5 text-balance text-3xl font-extrabold leading-[1.08] tracking-[-0.035em] sm:text-4xl"
+                  className="mt-3 text-balance text-[2rem] leading-[1.1] sm:text-[2.375rem]"
                 >
                   {title}
                 </h2>
                 <p className="mt-4 text-lg leading-relaxed text-muted-foreground">
                   {body}
                 </p>
-                <ul className="mt-6 flex flex-col gap-2.5">
+                <ul className="mt-6 border-b border-border text-[0.9375rem]">
                   {points.map((point) => (
-                    <li key={point} className="flex items-start gap-2.5">
-                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
-                        <Check
-                          aria-hidden
-                          className="h-3 w-3"
-                          strokeWidth={3}
-                        />
-                      </span>
+                    <li
+                      key={point}
+                      className="flex items-start gap-2.5 border-t border-border py-2.5"
+                    >
+                      <Check
+                        aria-hidden
+                        className="mt-1 h-3.5 w-3.5 shrink-0 text-primary"
+                      />
                       {point}
                     </li>
                   ))}
                 </ul>
-                <p className="mt-6 text-sm font-semibold text-primary">
-                  {plan}
-                </p>
+                <p className="kicker mt-4">{plan}</p>
               </Reveal>
-              <Reveal delay={120} className="relative min-w-0">
-                <div
-                  aria-hidden
-                  className="absolute -inset-6 -z-10 rounded-[2.5rem] bg-gradient-to-br from-indigo-200/50 via-violet-200/40 to-emerald-100/50 blur-2xl"
-                />
+              <Reveal delay={80} className="min-w-0">
                 <figure>
                   <figcaption className="sr-only">{caption}</figcaption>
                   <BrowserFrame>{view}</BrowserFrame>
@@ -258,27 +258,24 @@ export default function FeaturesPage() {
         )}
       </div>
 
-      <section className="mx-3 rounded-[2rem] bg-muted sm:mx-5">
+      <section className="border-t border-border bg-sidebar">
         <div className="mx-auto max-w-6xl px-6 py-20">
-          <h2 className="text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">
+          <h2 className="text-[2.25rem] leading-[1.08] sm:text-[2.75rem]">
             Also included
           </h2>
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {EXTRAS.map(({ Icon, title, body }, i) => (
-              <Reveal
-                as="li"
-                key={title}
-                delay={i * 50}
-                className="rounded-3xl bg-white p-6 transition-transform duration-300 hover:-translate-y-1"
-              >
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent text-primary">
-                  <Icon aria-hidden className="h-5 w-5" />
-                </span>
-                <h3 className="mt-4 font-bold">{title}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+          <ul className="mt-10 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-4">
+            {EXTRAS.map(({ Icon, title, body }) => (
+              <li key={title} className="border-t border-border py-5">
+                <Icon
+                  aria-hidden
+                  strokeWidth={1.75}
+                  className="h-4 w-4 text-muted-foreground"
+                />
+                <h3 className="mt-3 font-medium">{title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
                   {body}
                 </p>
-              </Reveal>
+              </li>
             ))}
           </ul>
         </div>

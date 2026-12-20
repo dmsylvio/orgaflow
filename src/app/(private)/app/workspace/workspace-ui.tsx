@@ -1,8 +1,5 @@
-import { Check, Layers, Star, Zap } from "lucide-react";
-import type { CSSProperties } from "react";
-import { Badge } from "@/components/ui/badge";
+import { ArrowRight, Check, Minus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import {
   ANNUAL_DISCOUNT_PERCENT,
   formatWorkspacePlanPrice,
@@ -14,104 +11,90 @@ import type {
   WorkspacePlan,
 } from "@/schemas/workspace";
 
+// ---------------------------------------------------------------------------
+// Plans
+// ---------------------------------------------------------------------------
+
 interface WorkspacePlanOption {
   id: WorkspacePlan;
   title: string;
-  badge?: string;
-  badgeVariant?: "default" | "soft" | "secondary";
-  icon: React.ReactNode;
-  iconColor: string;
   priceMonthly: string;
   priceAnnual: string;
   summary: string;
-  limits: readonly string[];
-  highlights: readonly string[];
-  restrictions?: readonly string[];
+  includes: readonly string[];
+  excludes?: readonly string[];
 }
 
 const WORKSPACE_PLAN_OPTIONS: readonly WorkspacePlanOption[] = [
   {
     id: "starter",
     title: "Starter",
-    badge: "Free",
-    badgeVariant: "soft",
-    icon: <Layers className="h-5 w-5" />,
-    iconColor: "bg-slate-500/10 text-slate-600",
     priceMonthly: "Free",
     priceAnnual: "Free",
-    summary:
-      "For solo operators and lean teams that want the full billing flow with lower limits and the core CRM, estimate, and invoice toolkit.",
-    limits: [
-      "Up to 200 invoices and 200 estimates",
-      "Up to 50 customers and 50 items",
-      "Up to 2 users",
-      "File attachments not included",
+    summary: "Customers, items, estimates and invoices for a solo operator.",
+    includes: [
+      "200 invoices and 200 estimates",
+      "50 customers and 50 items",
+      "2 users",
+      "Manual payment recording",
+      "PDF export",
     ],
-    highlights: [
-      "Dashboard, customers, items, estimates, invoices",
-      "Manual payment recording and PDF export",
-    ],
-    restrictions: [
-      "No online Stripe payments, tasks, or automations",
-      "No custom branding on exports",
+    excludes: [
+      "Online card payments",
+      "Tasks and automations",
+      "Attachments",
+      "Your branding on documents",
     ],
   },
   {
     id: "growth",
     title: "Growth",
-    icon: <Star className="h-5 w-5" />,
-    iconColor: "bg-violet-500/10 text-violet-600",
     priceMonthly: formatWorkspacePlanPrice("growth", "monthly"),
     priceAnnual: formatWorkspacePlanPrice("growth", "annual"),
-    summary:
-      "For growing teams that need unlimited operational volume, branding, attachments, and smoother collaboration.",
-    limits: [
-      "Unlimited invoices, estimates, customers, and items",
-      "Up to 5 users",
-      "1 GB attachment storage",
+    summary: "No document limits, your branding, and room for a small team.",
+    includes: [
+      "Unlimited invoices, estimates, customers and items",
+      "5 users",
+      "1 GB of attachments",
+      "Task board and activity timeline",
+      "Public invoice links and estimate approval",
+      "Your branding on documents",
     ],
-    highlights: [
-      "Everything in Starter plus attachments and activity timeline",
-      "Public invoice links, estimate approval, custom branding",
-    ],
-    restrictions: ["Online Stripe payments are not included on Growth"],
+    excludes: ["Online card payments"],
   },
   {
     id: "scale",
     title: "Scale",
-    badge: "Best value",
-    badgeVariant: "soft",
-    icon: <Zap className="h-5 w-5" />,
-    iconColor: "bg-amber-500/10 text-amber-600",
     priceMonthly: formatWorkspacePlanPrice("scale", "monthly"),
     priceAnnual: formatWorkspacePlanPrice("scale", "annual"),
-    summary:
-      "Daily operations with online card payments, automations, tasks, advanced reporting, and higher user capacity.",
-    limits: [
-      "Unlimited invoices, estimates, customers, and items",
-      "Up to 10 users",
-      "10 GB attachment storage",
-    ],
-    highlights: [
-      "Everything in Growth plus Stripe payments and workflow automations",
-      "Automatic task creation, advanced reports, priority support",
+    summary: "Card payments, automations and tasks for daily operations.",
+    includes: [
+      "Everything in Growth",
+      "10 users",
+      "10 GB of attachments",
+      "Online card payments (Stripe)",
+      "Workflow automations and automatic tasks",
+      "Advanced reports",
+      "Priority support",
     ],
   },
 ];
 
-export function WorkspaceHero({ hasWorkspaces }: { hasWorkspaces: boolean }) {
-  return (
-    <header className="mb-8 text-center">
-      <h1 className="app-page-title">
-        {hasWorkspaces ? "Choose a workspace" : "Welcome to Orgaflow"}
-      </h1>
-      <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-        {hasWorkspaces
-          ? "Pick the organization you want to work in. Everything in the app is scoped to the active workspace."
-          : "Create a workspace for your business to start sending estimates and invoices."}
-      </p>
-    </header>
-  );
+export function planLabel(plan: WorkspacePlan): string {
+  if (plan === "starter") return "Starter";
+  if (plan === "growth") return "Growth";
+  return "Scale";
+}
+
+export function planPrice(
+  plan: WorkspacePlan,
+  interval: WorkspaceBillingInterval,
+): { price: string; suffix: string } {
+  const option = WORKSPACE_PLAN_OPTIONS.find((o) => o.id === plan);
+  if (!option || plan === "starter") return { price: "Free", suffix: "" };
+  return interval === "monthly"
+    ? { price: option.priceMonthly, suffix: "/mo" }
+    : { price: option.priceAnnual, suffix: "/yr" };
 }
 
 export function formatSubscriptionStatusLabel(status: string): string | null {
@@ -119,14 +102,18 @@ export function formatSubscriptionStatusLabel(status: string): string | null {
   const labels: Record<string, string> = {
     incomplete: "Activation pending",
     incomplete_expired: "Trial expired",
-    trialing: "Trialing",
-    past_due: "Past due",
+    trialing: "Trial",
+    past_due: "Payment past due",
     canceled: "Canceled",
     unpaid: "Unpaid",
     paused: "Paused",
   };
   return labels[status] ?? `Subscription: ${status}`;
 }
+
+// ---------------------------------------------------------------------------
+// Organization list
+// ---------------------------------------------------------------------------
 
 export interface OrgMemberRow {
   id: string;
@@ -137,377 +124,232 @@ export interface OrgMemberRow {
   subscriptionStatus: string;
 }
 
-const PLAN_ICON_COLORS: Record<WorkspacePlan, string> = {
-  starter: "bg-slate-500/10 text-slate-600",
-  growth: "bg-violet-500/10 text-violet-600",
-  scale: "bg-amber-500/10 text-amber-600",
-};
-
-interface OrgCardScrollProps {
+interface OrgListProps {
   organizations: OrgMemberRow[];
-  selectedId: string | null;
-  onSelect: (id: string) => void;
-  onAccessOrganization: (organizationId: string) => void;
+  pendingId: string | null;
+  onOpen: (organizationId: string) => void;
   onResumeBilling: (organizationId: string) => void;
-  isAccessPending: boolean;
-  isResumePending: boolean;
+  isBusy: boolean;
 }
 
-export function OrgCardScroll({
+export function OrgList({
   organizations,
-  selectedId,
-  onSelect,
-  onAccessOrganization,
+  pendingId,
+  onOpen,
   onResumeBilling,
-  isAccessPending,
-  isResumePending,
-}: OrgCardScrollProps) {
+  isBusy,
+}: OrgListProps) {
   return (
-    <section
-      aria-labelledby="workspace-org-list-title"
-      className="app-card mb-4 overflow-hidden"
-    >
-      <h2 id="workspace-org-list-title" className="sr-only">
-        Organizations
-      </h2>
-      <ul className="divide-y divide-border">
-        {organizations.map((org) => {
-          const selected = selectedId === org.id;
-          const canOpenWorkspace = isWorkspaceAccessible(
-            org.subscriptionStatus,
-          );
-          const statusLabel = formatSubscriptionStatusLabel(
-            org.subscriptionStatus,
-          );
-          const pending =
-            selected && (canOpenWorkspace ? isAccessPending : isResumePending);
+    <ul className="divide-y divide-border overflow-hidden rounded-md border border-border bg-card">
+      {organizations.map((org) => {
+        const canOpen = isWorkspaceAccessible(org.subscriptionStatus);
+        const statusLabel = formatSubscriptionStatusLabel(
+          org.subscriptionStatus,
+        );
+        const pending = pendingId === org.id;
+        const initial = org.name.trim()[0]?.toUpperCase() ?? "?";
 
+        const body = (
+          <>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-foreground text-sm font-medium text-background">
+              {initial}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-medium text-foreground">
+                {org.name}
+              </span>
+              <span className="block truncate text-xs text-muted-foreground">
+                {planLabel(org.plan)}
+                {org.isOwner ? " · Owner" : " · Member"}
+                {statusLabel ? (
+                  <span className="text-amber-700"> · {statusLabel}</span>
+                ) : null}
+              </span>
+            </span>
+          </>
+        );
+
+        if (canOpen) {
           return (
             <li key={org.id}>
-              <div className="flex items-center gap-3 px-4 py-3.5 transition-colors hover:bg-muted/60">
-                <span
-                  className={cn(
-                    "flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-sm font-semibold",
-                    PLAN_ICON_COLORS[org.plan],
-                  )}
-                >
-                  {org.name.trim()[0]?.toUpperCase() ?? "?"}
+              <button
+                type="button"
+                onClick={() => onOpen(org.id)}
+                disabled={isBusy}
+                aria-label={`Open ${org.name}`}
+                className="group flex w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none disabled:cursor-wait"
+              >
+                {body}
+                <span className="flex shrink-0 items-center gap-1 text-sm text-muted-foreground group-hover:text-foreground">
+                  {pending ? "Opening…" : "Open"}
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </span>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="truncate text-sm font-semibold text-foreground">
-                      {org.name}
-                    </span>
-                    <Badge variant="secondary" className="shrink-0 text-[11px]">
-                      {planLabel(org.plan)}
-                    </Badge>
-                  </div>
-                  <p className="truncate text-xs text-muted-foreground">
-                    {statusLabel ? (
-                      <span className="font-medium text-amber-600">
-                        {statusLabel}
-                      </span>
-                    ) : (
-                      org.slug
-                    )}
-                  </p>
-                </div>
-                {canOpenWorkspace ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant={selected ? "default" : "outline"}
-                    aria-label={`Open ${org.name}`}
-                    onClick={() => {
-                      onSelect(org.id);
-                      onAccessOrganization(org.id);
-                    }}
-                    loading={pending}
-                    disabled={isAccessPending}
-                  >
-                    Open
-                  </Button>
-                ) : org.isOwner ? (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="outline"
-                    onClick={() => {
-                      onSelect(org.id);
-                      onResumeBilling(org.id);
-                    }}
-                    loading={pending}
-                    disabled={isResumePending}
-                  >
-                    Complete billing
-                  </Button>
-                ) : (
-                  <span className="max-w-[9rem] text-right text-xs text-muted-foreground">
-                    Waiting on the owner to finish billing
-                  </span>
-                )}
-              </div>
+              </button>
             </li>
           );
-        })}
-      </ul>
-    </section>
+        }
+
+        return (
+          <li key={org.id} className="flex items-center gap-3 px-4 py-3">
+            {body}
+            {org.isOwner ? (
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-8"
+                onClick={() => onResumeBilling(org.id)}
+                loading={pending}
+                disabled={isBusy}
+              >
+                Finish billing
+              </Button>
+            ) : (
+              <span className="max-w-[10rem] text-right text-xs text-muted-foreground">
+                The owner needs to finish billing
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
-interface PlanScrollProps {
+// ---------------------------------------------------------------------------
+// Plan picker
+// ---------------------------------------------------------------------------
+
+interface PlanPickerProps {
   billingInterval: WorkspaceBillingInterval;
   onBillingIntervalChange: (interval: WorkspaceBillingInterval) => void;
   selectedPlan: WorkspacePlan | null;
-  onSelectPlan: (p: WorkspacePlan) => void;
-  onCreateOrganization: () => void;
-  isCreatePending: boolean;
+  onSelectPlan: (plan: WorkspacePlan) => void;
 }
 
-export function PlanScroll({
+export function PlanPicker({
   billingInterval,
   onBillingIntervalChange,
   selectedPlan,
   onSelectPlan,
-  onCreateOrganization,
-  isCreatePending,
-}: PlanScrollProps) {
+}: PlanPickerProps) {
   return (
     <div>
-      {/* Billing toggle */}
-      <div className="mb-8 flex flex-col items-center gap-2">
-        <p
-          id="workspace-billing-cycle-heading"
-          className="text-sm font-medium text-foreground"
-        >
-          Billing cycle
-        </p>
-        <fieldset
-          className="m-0 inline-flex rounded-lg border border-border bg-card p-1"
-          aria-labelledby="workspace-billing-cycle-heading"
-        >
-          {(["monthly", "annual"] as WorkspaceBillingInterval[]).map(
-            (interval) => (
-              <button
-                key={interval}
-                type="button"
-                className={cn(
-                  "rounded-md px-4 py-1.5 text-sm font-medium transition-colors",
-                  billingInterval === interval
-                    ? "bg-primary text-primary-foreground"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-                onClick={() => onBillingIntervalChange(interval)}
-              >
-                {interval === "monthly" ? "Monthly" : "Annual"}
-                {interval === "annual" && (
-                  <span
-                    className={cn(
-                      "ml-1.5 text-xs font-semibold",
-                      billingInterval === interval
-                        ? "text-primary-foreground/80"
-                        : "text-emerald-600",
-                    )}
-                  >
-                    Save {ANNUAL_DISCOUNT_PERCENT}%
-                  </span>
-                )}
-              </button>
-            ),
-          )}
-        </fieldset>
-      </div>
-
-      {/* Plan cards — responsive grid on desktop, scroll on mobile */}
-      <div className="overflow-x-auto pb-2 [-webkit-overflow-scrolling:touch] lg:overflow-visible">
-        <div className="flex w-max flex-nowrap gap-4 lg:grid lg:w-auto lg:grid-cols-3">
-          {WORKSPACE_PLAN_OPTIONS.map((opt) => (
-            <PlanOptionCard
-              key={opt.id}
-              option={opt}
-              billingInterval={billingInterval}
-              selected={selectedPlan === opt.id}
-              onSelect={() => onSelectPlan(opt.id)}
-              onCreateOrganization={onCreateOrganization}
-              isCreatePending={isCreatePending}
-            />
+      <fieldset className="mb-5 flex items-center gap-3">
+        <legend className="sr-only">Billing cycle</legend>
+        <div className="inline-flex rounded-sm border border-border bg-card p-0.5">
+          {(["monthly", "annual"] as const).map((interval) => (
+            <label
+              key={interval}
+              className={cn(
+                "cursor-pointer rounded-[3px] px-3 py-1 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                billingInterval === interval
+                  ? "bg-foreground text-background"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <input
+                type="radio"
+                name="billing-interval"
+                value={interval}
+                checked={billingInterval === interval}
+                onChange={() => onBillingIntervalChange(interval)}
+                className="sr-only"
+              />
+              {interval === "monthly" ? "Monthly" : "Yearly"}
+            </label>
           ))}
         </div>
-      </div>
-    </div>
-  );
-}
+        <span className="text-xs text-muted-foreground">
+          Yearly saves {ANNUAL_DISCOUNT_PERCENT}%
+        </span>
+      </fieldset>
 
-interface PlanOptionCardProps {
-  option: WorkspacePlanOption;
-  billingInterval: WorkspaceBillingInterval;
-  selected: boolean;
-  onSelect: () => void;
-  onCreateOrganization: () => void;
-  isCreatePending: boolean;
-}
-
-function planPriceDisplay(
-  option: WorkspacePlanOption,
-  interval: WorkspaceBillingInterval,
-): string {
-  return interval === "monthly" ? option.priceMonthly : option.priceAnnual;
-}
-
-function PlanOptionCard({
-  option,
-  billingInterval,
-  selected,
-  onSelect,
-  onCreateOrganization,
-  isCreatePending,
-}: PlanOptionCardProps) {
-  const buttonReset: CSSProperties = {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "flex-start",
-    width: "100%",
-    padding: "1.5rem",
-    paddingBottom: selected ? "0.75rem" : "1.5rem",
-    boxSizing: "border-box",
-    cursor: "pointer",
-    textAlign: "left",
-    flex: "1 1 auto",
-    border: "none",
-    background: "transparent",
-  };
-
-  const price = planPriceDisplay(option, billingInterval);
-  const suffix =
-    option.id === "starter"
-      ? ""
-      : billingInterval === "monthly"
-        ? "/mo"
-        : "/yr";
-
-  return (
-    <div
-      className={cn(
-        "box-border w-[min(320px,88vw)] shrink-0 rounded-xl border bg-card shadow-sm transition-colors lg:w-auto",
-        selected
-          ? "border-primary ring-1 ring-primary"
-          : "border-border hover:border-primary/40",
-      )}
-    >
-      <div className="flex h-full flex-col">
-        <button
-          type="button"
-          onClick={onSelect}
-          aria-pressed={selected}
-          aria-label={`${option.title} plan${selected ? ", selected" : ""}. Select this plan.`}
-          style={buttonReset}
-        >
-          {/* Header */}
-          <div className="mb-4 flex w-full items-start justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <span
+      <fieldset>
+        <legend className="sr-only">Plan</legend>
+        <div className="grid gap-3 md:grid-cols-3">
+          {WORKSPACE_PLAN_OPTIONS.map((option) => {
+            const selected = selectedPlan === option.id;
+            const { price, suffix } = planPrice(option.id, billingInterval);
+            return (
+              <label
+                key={option.id}
                 className={cn(
-                  "flex h-9 w-9 items-center justify-center rounded-lg",
+                  "flex cursor-pointer flex-col rounded-md border bg-card p-4 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
                   selected
-                    ? option.iconColor
-                    : "bg-muted text-muted-foreground",
+                    ? "border-primary shadow-[inset_0_0_0_1px_hsl(var(--primary))]"
+                    : "border-border hover:border-foreground/30",
                 )}
               >
-                {option.icon}
-              </span>
-              <span className="text-base font-bold text-foreground">
-                {option.title}
-              </span>
-            </div>
-            {option.badge ? (
-              <Badge
-                variant={option.badgeVariant ?? "default"}
-                className="shrink-0"
-              >
-                {option.badge}
-              </Badge>
-            ) : null}
-          </div>
+                <input
+                  type="radio"
+                  name="plan"
+                  value={option.id}
+                  checked={selected}
+                  onChange={() => onSelectPlan(option.id)}
+                  className="sr-only"
+                />
+                <span className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-semibold text-foreground">
+                    {option.title}
+                  </span>
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "flex h-4 w-4 items-center justify-center rounded-full border",
+                      selected
+                        ? "border-primary bg-primary"
+                        : "border-input bg-card",
+                    )}
+                  >
+                    {selected ? (
+                      <span className="h-1.5 w-1.5 rounded-full bg-primary-foreground" />
+                    ) : null}
+                  </span>
+                </span>
+                <span className="mt-2 flex items-baseline gap-1">
+                  <span className="app-num text-2xl font-medium text-foreground">
+                    {price}
+                  </span>
+                  {suffix ? (
+                    <span className="text-sm text-muted-foreground">
+                      {suffix}
+                    </span>
+                  ) : null}
+                </span>
+                <span className="mt-1 text-sm text-muted-foreground">
+                  {option.summary}
+                </span>
 
-          {/* Price */}
-          <div className="mb-4">
-            <div className="flex items-baseline gap-1.5">
-              <span className="text-3xl font-bold tracking-tight text-foreground">
-                {price}
-              </span>
-              <span className="text-sm text-muted-foreground">{suffix}</span>
-            </div>
-          </div>
-
-          <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
-            {option.summary}
-          </p>
-
-          <Separator className="mb-5" />
-
-          <p className="mb-2 text-xs font-medium text-muted-foreground">
-            Limits
-          </p>
-          <ul className="mb-5 space-y-2">
-            {option.limits.map((line) => (
-              <li
-                key={line}
-                className="flex items-start gap-2 text-sm text-foreground"
-              >
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                {line}
-              </li>
-            ))}
-          </ul>
-
-          <p className="mb-2 text-xs font-medium text-muted-foreground">
-            Included
-          </p>
-          <ul className="mb-2 space-y-2">
-            {option.highlights.map((line) => (
-              <li
-                key={line}
-                className="flex items-start gap-2 text-sm text-foreground"
-              >
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                {line}
-              </li>
-            ))}
-          </ul>
-
-          {option.restrictions?.length ? (
-            <ul className="mt-3 space-y-1">
-              {option.restrictions.map((line) => (
-                <li key={line} className="text-xs text-muted-foreground/70">
-                  — {line}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </button>
-
-        {selected ? (
-          <div className="px-6 pb-6 pt-0">
-            <Button
-              type="button"
-              className="w-full"
-              onClick={onCreateOrganization}
-              loading={isCreatePending}
-              disabled={isCreatePending}
-            >
-              {option.id === "starter"
-                ? "Create free workspace"
-                : "Start trial"}
-            </Button>
-          </div>
-        ) : null}
-      </div>
+                <ul className="mt-4 space-y-1.5 border-t border-border pt-4 text-sm">
+                  {option.includes.map((line) => (
+                    <li key={line} className="flex gap-2 text-foreground">
+                      <Check
+                        aria-hidden
+                        strokeWidth={2}
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
+                      />
+                      {line}
+                    </li>
+                  ))}
+                  {option.excludes?.map((line) => (
+                    <li key={line} className="flex gap-2 text-muted-foreground">
+                      <Minus
+                        aria-hidden
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                      />
+                      <span>
+                        <span className="sr-only">Not included: </span>
+                        {line}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
     </div>
   );
-}
-
-export function planLabel(plan: WorkspacePlan): string {
-  if (plan === "starter") return "Starter";
-  if (plan === "growth") return "Growth";
-  return "Scale";
 }

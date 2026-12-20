@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import NextLink from "next/link";
 import { ComparisonTable } from "@/components/marketing/comparison-table";
-import { CtaBand } from "@/components/marketing/cta-band";
+import { CtaBand, TextLink } from "@/components/marketing/cta-band";
 import { PageHero } from "@/components/marketing/page-hero";
 import { SectionHeading } from "@/components/marketing/section-heading";
 import { marketingMetadata } from "@/lib/marketing-metadata";
@@ -62,25 +61,25 @@ export default function PricingPage() {
         free trial, and annual billing saves {ANNUAL_DISCOUNT_PERCENT}%.
       </PageHero>
 
-      <section className="mx-auto max-w-6xl px-6 py-14">
+      <section className="mx-auto max-w-6xl px-6 py-12">
         <PricingPlans />
       </section>
 
-      <section className="mx-3 rounded-[2rem] bg-muted sm:mx-5">
+      <section className="border-y border-border bg-sidebar">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 lg:grid-cols-[1fr_2fr]">
-          <h2 className="text-4xl font-extrabold tracking-[-0.03em]">
+          <h2 className="text-[2.25rem] leading-[1.08] sm:text-[2.75rem]">
             Pricing questions
           </h2>
-          <div className="flex flex-col gap-2">
+          <dl className="border-b border-border">
             {FAQS.map(({ q, a }) => (
-              <div key={q} className="rounded-2xl bg-white px-5 py-5">
-                <h3 className="text-lg font-bold">{q}</h3>
-                <p className="mt-2 max-w-2xl leading-relaxed text-muted-foreground">
+              <div key={q} className="border-t border-border py-5">
+                <dt className="text-lg text-foreground">{q}</dt>
+                <dd className="mt-1.5 max-w-2xl leading-relaxed text-muted-foreground">
                   {a}
-                </p>
+                </dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
       </section>
 
@@ -89,16 +88,11 @@ export default function PricingPage() {
           List prices for the entry paid plan of each tool, and what they
           include. Orgaflow also has a free plan with no time limit.
         </SectionHeading>
-        <div className="mt-12 rounded-3xl border border-border bg-white p-4 sm:p-8">
+        <div className="mt-12">
           <ComparisonTable />
         </div>
-        <p className="mt-6">
-          <NextLink
-            href="/compare"
-            className="font-semibold text-primary underline underline-offset-4"
-          >
-            Read the full comparisons
-          </NextLink>
+        <p className="mt-8">
+          <TextLink href="/compare">Read the full comparisons</TextLink>
         </p>
       </section>
 

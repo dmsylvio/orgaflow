@@ -736,9 +736,9 @@ const BADGE_CONFIG = {
   },
   minor: {
     label: "Minor",
-    bg: "bg-violet-50",
-    text: "text-violet-700",
-    border: "border-violet-200",
+    bg: "bg-blue-50",
+    text: "text-blue-800",
+    border: "border-blue-200",
   },
   patch: {
     label: "Patch",
@@ -787,7 +787,7 @@ export default function ChangelogPage() {
       </PageHero>
 
       {/* Entries */}
-      <section className="mx-auto max-w-3xl px-6 pb-28">
+      <section className="mx-auto max-w-3xl px-6 pb-28 pt-14">
         <div className="relative">
           {/* Timeline line */}
           <div
@@ -802,21 +802,21 @@ export default function ChangelogPage() {
                 <div key={version} className="relative flex gap-6">
                   {/* Timeline dot */}
                   <div className="hidden shrink-0 sm:block">
-                    <div className="mt-1 h-6 w-6 rounded-full border-2 border-border bg-background" />
+                    <div className="ml-1.5 mt-2 h-2.5 w-2.5 rounded-[2px] border border-foreground/40 bg-background" />
                   </div>
 
                   <div className="min-w-0 flex-1">
                     {/* Header */}
                     <div className="mb-4 flex flex-wrap items-center gap-3">
-                      <h2 className="text-xl font-bold text-foreground">
+                      <h2 className="text-[1.625rem] leading-none text-foreground">
                         v{version}
                       </h2>
                       <span
-                        className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${badgeCfg.bg} ${badgeCfg.text} ${badgeCfg.border}`}
+                        className={`rounded-sm border px-1.5 py-0.5 text-xs font-medium ${badgeCfg.bg} ${badgeCfg.text} ${badgeCfg.border}`}
                       >
                         {badgeCfg.label}
                       </span>
-                      <span className="ml-auto text-sm text-muted-foreground">
+                      <span className="ml-auto font-mono text-xs text-muted-foreground">
                         {date}
                       </span>
                     </div>
@@ -832,7 +832,7 @@ export default function ChangelogPage() {
                         return (
                           <div key={text} className="flex items-start gap-3">
                             <span
-                              className={`mt-[3px] shrink-0 rounded-full border px-2 py-0.5 text-xs font-semibold ${typeCfg.bg} ${typeCfg.text} ${typeCfg.border}`}
+                              className={`mt-[3px] w-[4.75rem] shrink-0 rounded-sm border px-1.5 py-0.5 text-center text-xs font-medium ${typeCfg.bg} ${typeCfg.text} ${typeCfg.border}`}
                             >
                               {typeCfg.label}
                             </span>
@@ -854,7 +854,7 @@ export default function ChangelogPage() {
       {/* CTA */}
       <section className="border-t border-border bg-muted/40 py-20 text-center">
         <div className="mx-auto max-w-xl px-6">
-          <h2 className="mb-3 text-2xl font-bold text-foreground">
+          <h2 className="mb-3 text-[1.75rem] leading-tight text-foreground">
             Want to know what's coming?
           </h2>
           <p className="mb-8 text-muted-foreground">

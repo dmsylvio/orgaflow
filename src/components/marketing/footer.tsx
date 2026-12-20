@@ -29,25 +29,23 @@ const FOOTER_LINKS = {
 
 export function MarketingFooter() {
   return (
-    <footer className="on-dark relative mx-3 mb-3 overflow-hidden rounded-[2rem] bg-ink text-slate-300 sm:mx-5 sm:mb-5">
-      <div aria-hidden className="bg-grid absolute inset-0 opacity-60" />
-      <div className="relative mx-auto max-w-6xl px-6 py-16">
+    <footer className="on-dark bg-foreground text-background">
+      <div className="mx-auto max-w-6xl px-6 pb-10 pt-16">
         <div className="grid grid-cols-2 gap-10 md:grid-cols-6">
-          {/* Brand */}
           <div className="col-span-2">
-            <Link href="/" className="mb-4 flex items-center gap-2.5">
-              <MainLogo className="h-auto w-36 fill-white" />
+            <Link href="/" aria-label="Orgaflow home" className="inline-block">
+              <MainLogo className="h-auto w-28 fill-background" />
             </Link>
-            <p className="max-w-xs text-sm leading-relaxed text-slate-400">
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-background/60">
               Estimate and invoice software for small businesses, from the first
               quote to the finished job.
             </p>
-            <div className="mt-6 flex gap-3">
+            <div className="mt-6 flex gap-4 text-background/60">
               <Link
                 href="https://x.com/orgaflowapp"
                 aria-label="Orgaflow on X"
                 rel="noopener"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-300 transition-colors hover:border-white/30 hover:text-white"
+                className="transition-colors hover:text-background"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -61,7 +59,7 @@ export function MarketingFooter() {
               <Link
                 href="https://www.instagram.com/orgaflow.app"
                 rel="noopener"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-slate-300 transition-colors hover:border-white/30 hover:text-white"
+                className="transition-colors hover:text-background"
               >
                 <Instagram className="h-4 w-4" aria-hidden />
                 <span className="sr-only">Instagram</span>
@@ -69,16 +67,15 @@ export function MarketingFooter() {
             </div>
           </div>
 
-          {/* Links */}
           {Object.entries(FOOTER_LINKS).map(([group, links]) => (
             <div key={group}>
-              <h3 className="mb-4 text-sm font-bold text-white">{group}</h3>
-              <ul className="flex flex-col gap-2.5">
+              <h3 className="kicker !text-background/50">{group}</h3>
+              <ul className="mt-4 flex flex-col gap-2.5">
                 {links.map(({ label, href }) => (
                   <li key={label}>
                     <Link
                       href={href}
-                      className="text-sm text-slate-400 transition-colors hover:text-white"
+                      className="text-sm text-background/80 transition-colors hover:text-background"
                     >
                       {label}
                     </Link>
@@ -89,13 +86,9 @@ export function MarketingFooter() {
           ))}
         </div>
 
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/10 pt-8 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-center text-xs text-slate-500 sm:text-left">
-            © {new Date().getFullYear()} Orgaflow LLC. All rights reserved.
-          </p>
-          <p className="text-center text-xs text-slate-500 sm:text-right">
-            Estimate, invoice, and job software for small businesses.
-          </p>
+        <div className="mt-14 flex flex-col gap-2 border-t border-background/15 pt-6 text-xs text-background/50 sm:flex-row sm:justify-between">
+          <p>© {new Date().getFullYear()} Orgaflow LLC. All rights reserved.</p>
+          <p>Estimate, invoice, and job software for small businesses.</p>
         </div>
       </div>
     </footer>

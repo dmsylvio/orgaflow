@@ -28,43 +28,48 @@ export default function ComparePage() {
         things other tools do that Orgaflow doesn't.
       </PageHero>
 
-      <section className="mx-auto max-w-6xl px-6 py-12">
-        <Reveal className="rounded-3xl border border-border bg-white p-4 sm:p-8">
+      <section className="mx-auto max-w-6xl px-6 py-14">
+        <Reveal>
           <ComparisonTable />
         </Reveal>
       </section>
 
-      <section className="mx-auto max-w-6xl px-6 pb-24 pt-8">
-        <h2 className="text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">
-          Head-to-head comparisons
-        </h2>
-        <ul className="mt-10 grid gap-4 md:grid-cols-3">
-          {COMPETITORS.map(({ slug, name, category, summary }, i) => (
-            <Reveal as="li" key={slug} delay={i * 80}>
-              <NextLink
-                href={`/compare/${slug}`}
-                className="group flex h-full flex-col rounded-3xl border border-border bg-card p-7 transition-all duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_24px_48px_-28px_rgba(79,70,229,0.55)]"
+      <section className="border-t border-border">
+        <div className="mx-auto max-w-6xl px-6 pb-24 pt-20">
+          <h2 className="text-[2.25rem] leading-[1.08] sm:text-[2.75rem]">
+            Head-to-head comparisons
+          </h2>
+          <ul className="mt-10 grid md:grid-cols-3">
+            {COMPETITORS.map(({ slug, name, category, summary }, i) => (
+              <Reveal
+                as="li"
+                key={slug}
+                delay={i * 60}
+                className={i > 0 ? "md:border-l md:border-border" : undefined}
               >
-                <p className="text-sm font-semibold text-muted-foreground">
-                  {category}
-                </p>
-                <h3 className="mt-2 text-2xl font-bold tracking-tight">
-                  Orgaflow vs {name}
-                </h3>
-                <p className="mt-3 line-clamp-4 flex-1 text-sm leading-relaxed text-muted-foreground">
-                  {summary}
-                </p>
-                <span className="mt-6 inline-flex items-center gap-1.5 font-semibold text-primary">
-                  Read comparison
-                  <ArrowRight
-                    aria-hidden
-                    className="h-4 w-4 transition-transform group-hover:translate-x-1"
-                  />
-                </span>
-              </NextLink>
-            </Reveal>
-          ))}
-        </ul>
+                <NextLink
+                  href={`/compare/${slug}`}
+                  className={`group flex h-full flex-col border-t border-foreground/25 py-6 transition-colors hover:bg-muted/40 ${i === 0 ? "md:pr-6" : "md:px-6"}`}
+                >
+                  <p className="kicker">{category}</p>
+                  <h3 className="mt-2 font-display text-2xl">
+                    Orgaflow vs {name}
+                  </h3>
+                  <p className="mt-3 line-clamp-4 flex-1 text-sm leading-relaxed text-muted-foreground">
+                    {summary}
+                  </p>
+                  <span className="mt-6 inline-flex items-center gap-1.5 text-[0.9375rem] underline decoration-foreground/25 underline-offset-4 group-hover:decoration-foreground">
+                    Read comparison
+                    <ArrowRight
+                      aria-hidden
+                      className="h-3.5 w-3.5 text-primary transition-transform group-hover:translate-x-0.5"
+                    />
+                  </span>
+                </NextLink>
+              </Reveal>
+            ))}
+          </ul>
+        </div>
       </section>
 
       <CtaBand title="See for yourself, free." />

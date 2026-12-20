@@ -6,10 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  submitContactForm,
-  type ContactState,
-} from "@/server/actions/contact";
+import { type ContactState, submitContactForm } from "@/server/actions/contact";
 
 const TOPICS = [
   "General inquiry",
@@ -23,7 +20,10 @@ const TOPICS = [
 const initialState: ContactState = { status: "idle" };
 
 export function ContactForm() {
-  const [state, action, isPending] = useActionState(submitContactForm, initialState);
+  const [state, action, isPending] = useActionState(
+    submitContactForm,
+    initialState,
+  );
   const [startedAt, setStartedAt] = useState("");
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -41,18 +41,16 @@ export function ContactForm() {
 
   if (state.status === "success") {
     return (
-      <div className="flex flex-col items-center gap-4 rounded-2xl border border-emerald-200 bg-emerald-50 p-12 text-center shadow-sm">
-        <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100">
-          <CheckCircle2 className="h-7 w-7 text-emerald-600" />
-        </div>
-        <h3 className="text-xl font-bold text-foreground">Message sent!</h3>
+      <div className="flex flex-col items-start gap-3 rounded-md border border-border border-l-2 border-l-primary bg-card p-6">
+        <CheckCircle2 aria-hidden className="h-5 w-5 text-primary" />
+        <h3 className="font-display text-2xl text-foreground">Message sent</h3>
         <p className="max-w-xs text-sm text-muted-foreground">
           We read every message and will get back to you as soon as possible.
         </p>
         <button
           type="button"
           onClick={() => window.location.reload()}
-          className="mt-2 text-sm font-medium text-primary underline-offset-4 hover:underline"
+          className="mt-1 text-sm text-foreground underline decoration-foreground/25 underline-offset-4 hover:decoration-foreground"
         >
           Send another message
         </button>
@@ -122,7 +120,7 @@ export function ContactForm() {
           name="topic"
           required
           disabled={isPending}
-          className="h-9 w-full rounded-lg border border-input bg-background px-3 text-sm text-foreground focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-ring/20 disabled:opacity-50"
+          className="h-9 w-full rounded-md border border-input bg-card px-3 text-sm text-foreground focus:border-primary/50 focus:outline-none focus:ring-2 focus:ring-ring/20 disabled:opacity-50"
         >
           <option value="">Select a topic</option>
           {TOPICS.map((t) => (
@@ -149,7 +147,7 @@ export function ContactForm() {
       </div>
 
       {state.status === "error" && (
-        <p className="rounded-lg bg-destructive/10 px-4 py-3 text-sm text-destructive">
+        <p className="rounded-md bg-destructive/10 px-4 py-3 text-sm text-destructive">
           {state.message}
         </p>
       )}
@@ -157,7 +155,7 @@ export function ContactForm() {
       <Button
         type="submit"
         size="lg"
-        className="w-full gap-2 shadow-md shadow-primary/20"
+        className="w-full gap-2"
         disabled={isPending}
       >
         {isPending ? (
@@ -175,7 +173,10 @@ export function ContactForm() {
 
       <p className="text-center text-xs text-muted-foreground">
         By sending this form you agree to our{" "}
-        <a href="/privacy-policy" className="underline underline-offset-4 hover:text-foreground">
+        <a
+          href="/privacy-policy"
+          className="underline underline-offset-4 hover:text-foreground"
+        >
           Privacy Policy
         </a>
         .

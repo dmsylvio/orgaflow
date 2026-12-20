@@ -87,11 +87,11 @@ export default function RoadmapPage() {
                         <NextLink
                           key={id}
                           href={`/roadmap/${slug}`}
-                          className="block rounded-xl border border-border bg-background p-4 transition-colors hover:border-primary"
+                          className="block rounded-md border border-border bg-card p-4 transition-colors hover:border-foreground/30"
                         >
                           {/* Top row */}
                           <div className="mb-2 flex items-start justify-between gap-3">
-                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted">
+                            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm bg-muted">
                               <Icon className="h-3.5 w-3.5 text-muted-foreground" />
                             </div>
                             <span
@@ -133,14 +133,14 @@ export default function RoadmapPage() {
       {/* Feedback CTA */}
       <section className="border-t border-border bg-muted/40 py-20 text-center">
         <div className="mx-auto max-w-2xl px-6">
-          <h2 className="mb-3 text-2xl font-bold text-foreground">
+          <h2 className="mb-3 text-[1.75rem] leading-tight text-foreground">
             Missing something?
           </h2>
           <p className="mb-8 text-muted-foreground">
             Our roadmap is shaped by customer feedback. If there's a feature you
             need that isn't here, we want to hear about it.
           </p>
-          <Button asChild className="shadow-md shadow-primary/20">
+          <Button asChild>
             <NextLink href="/contact">Request a feature</NextLink>
           </Button>
         </div>

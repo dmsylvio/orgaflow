@@ -51,26 +51,22 @@ export default async function RoadmapItemPage({ params }: PageProps) {
     <article className="mx-auto max-w-3xl px-6 pb-20 pt-10 sm:pt-14">
       <NextLink
         href="/roadmap"
-        className="text-sm font-semibold text-primary underline underline-offset-4"
+        className="text-sm text-foreground underline decoration-foreground/25 underline-offset-4 hover:decoration-foreground"
       >
         Back to roadmap
       </NextLink>
 
       <div className="mt-8 flex flex-wrap items-center gap-2">
-        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-muted">
-          <Icon className="h-5 w-5 text-primary" />
-        </span>
+        <Icon aria-hidden className="h-4 w-4 text-muted-foreground" />
         <span
-          className={`rounded-full border px-3 py-1 text-sm font-medium ${cfg.badge} ${cfg.text}`}
+          className={`rounded-sm border px-1.5 py-0.5 text-xs font-medium ${cfg.badge} ${cfg.text}`}
         >
           {cfg.label}
         </span>
-        <span className="rounded-full bg-muted px-3 py-1 text-sm text-muted-foreground">
-          {category}
-        </span>
+        <span className="kicker">{category}</span>
       </div>
 
-      <h1 className="mt-5 text-balance text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-5xl">
+      <h1 className="mt-5 text-balance text-[2.5rem] leading-[1.05] sm:text-[3.25rem]">
         {title}
       </h1>
       <p className="mt-5 text-lg leading-relaxed text-muted-foreground">
@@ -81,7 +77,7 @@ export default async function RoadmapItemPage({ params }: PageProps) {
           Released in{" "}
           <NextLink
             href="/changelog"
-            className="font-semibold text-primary underline underline-offset-4"
+            className="text-foreground underline decoration-foreground/25 underline-offset-4 hover:decoration-foreground"
           >
             version {version}
           </NextLink>{" "}
@@ -93,13 +89,16 @@ export default async function RoadmapItemPage({ params }: PageProps) {
         </p>
       )}
 
-      <section className="mt-10 rounded-3xl bg-muted p-6 sm:p-8">
-        <h2 className="text-2xl font-bold tracking-tight">
+      <section className="mt-10 border-t border-foreground/25 pt-6">
+        <h2 className="text-[1.75rem] leading-tight">
           {DETAILS_HEADING[status]}
         </h2>
-        <ul className="mt-5 flex flex-col gap-3">
+        <ul className="mt-4 border-b border-border">
           {details.map((detail) => (
-            <li key={detail} className="flex items-start gap-3 leading-relaxed">
+            <li
+              key={detail}
+              className="flex items-start gap-3 border-t border-border py-3 leading-relaxed"
+            >
               <Check
                 aria-hidden
                 className={`mt-1 h-4 w-4 shrink-0 ${
@@ -116,15 +115,13 @@ export default async function RoadmapItemPage({ params }: PageProps) {
 
       {related.length > 0 ? (
         <section className="mt-12">
-          <h2 className="text-xl font-bold tracking-tight">
-            More in {cfg.label}
-          </h2>
-          <ul className="mt-4 flex flex-col gap-2">
+          <h2 className="text-[1.5rem] leading-tight">More in {cfg.label}</h2>
+          <ul className="mt-4 border-b border-border">
             {related.map((entry) => (
-              <li key={entry.slug}>
+              <li key={entry.slug} className="border-t border-border">
                 <NextLink
                   href={`/roadmap/${entry.slug}`}
-                  className="block rounded-2xl border border-border bg-card px-5 py-4 font-semibold transition-colors hover:border-primary"
+                  className="block py-3 text-foreground transition-colors hover:text-primary"
                 >
                   {entry.title}
                 </NextLink>
@@ -134,12 +131,9 @@ export default async function RoadmapItemPage({ params }: PageProps) {
         </section>
       ) : null}
 
-      <section className="mt-12 flex flex-col items-start gap-4 rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-600 p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
-        <p className="text-lg font-bold">Have feedback on this?</p>
-        <Button
-          asChild
-          className="rounded-full bg-white text-ink hover:bg-white/90"
-        >
+      <section className="mt-12 flex flex-col items-start gap-4 rounded-md border border-border bg-sidebar p-6 sm:flex-row sm:items-center sm:justify-between">
+        <p className="font-display text-xl">Have feedback on this?</p>
+        <Button asChild variant="outline">
           <NextLink href="/contact">Contact us</NextLink>
         </Button>
       </section>

@@ -19,56 +19,50 @@ export function PricingPlans() {
 
   return (
     <>
-      <div className="flex justify-center">
-        <div className="inline-flex items-center gap-1 rounded-full border border-border bg-white p-1 shadow-sm">
-          <button
-            type="button"
-            aria-pressed={!isAnnual}
-            onClick={() => setBillingInterval("monthly")}
-            className={`rounded-full px-5 py-1.5 text-sm font-medium transition-colors ${
-              isAnnual
-                ? "text-muted-foreground hover:text-foreground"
-                : "bg-primary text-primary-foreground "
-            }`}
-          >
-            Monthly
-          </button>
-          <button
-            type="button"
-            aria-pressed={isAnnual}
-            onClick={() => setBillingInterval("annual")}
-            className={`flex items-center gap-1.5 rounded-full px-5 py-1.5 text-sm font-medium transition-colors ${
-              isAnnual
-                ? "bg-primary text-primary-foreground "
-                : "text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            Annual
-            <span
-              className={`rounded-full px-1.5 py-0.5 text-xs font-semibold ${
-                isAnnual
-                  ? "bg-primary-foreground/20 text-primary-foreground"
-                  : "bg-emerald-100 text-emerald-700"
+      <fieldset className="flex items-center gap-3">
+        <legend className="sr-only">Billing cycle</legend>
+        <div className="inline-flex rounded-md border border-border bg-card p-0.5">
+          {(["monthly", "annual"] as const).map((interval) => (
+            <label
+              key={interval}
+              className={`cursor-pointer rounded-[5px] px-4 py-1.5 text-sm transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring ${
+                billingInterval === interval
+                  ? "bg-foreground text-background"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
-              Save {ANNUAL_DISCOUNT_PERCENT}%
-            </span>
-          </button>
+              <input
+                type="radio"
+                name="pricing-interval"
+                value={interval}
+                checked={billingInterval === interval}
+                onChange={() => setBillingInterval(interval)}
+                className="sr-only"
+              />
+              {interval === "monthly" ? "Monthly" : "Annual"}
+            </label>
+          ))}
         </div>
-      </div>
+        <span className="text-sm text-muted-foreground">
+          Annual saves {ANNUAL_DISCOUNT_PERCENT}%
+        </span>
+      </fieldset>
 
-      <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
+      <div className="mt-10 grid grid-cols-1 md:grid-cols-3">
         {PLANS.map(
-          ({
-            name,
-            plan,
-            description,
-            cta,
-            ctaHref,
-            popular,
-            features,
-            missing,
-          }) => {
+          (
+            {
+              name,
+              plan,
+              description,
+              cta,
+              ctaHref,
+              popular,
+              features,
+              missing,
+            },
+            index,
+          ) => {
             const isPaid = plan !== null;
             const annualTotal = isPaid
               ? getWorkspacePlanPrice(plan, "annual")
@@ -82,85 +76,92 @@ export function PricingPlans() {
             return (
               <div
                 key={name}
-                className={`relative flex flex-col overflow-hidden rounded-3xl ${
+                className={`flex flex-col border-t-2 py-8 md:px-7 ${
                   popular
-                    ? "ring-gradient bg-white shadow-[0_30px_60px_-30px_rgba(79,70,229,0.6)] md:-translate-y-2"
-                    : "border border-border bg-white"
-                } p-8 transition-transform duration-300 hover:-translate-y-1`}
+                    ? "border-primary bg-accent/40"
+                    : "border-foreground/20"
+                } ${index === 0 ? "md:pl-0" : "md:border-l md:border-l-border"}`}
               >
-                {popular && (
-                  <div className="absolute right-4 top-4">
-                    <div className="rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 px-3 py-1 text-xs font-bold text-white">
-                      Recommended
-                    </div>
-                  </div>
-                )}
-
-                <div className="mb-6">
-                  <h3 className="mb-1 text-lg font-semibold text-foreground">
+                <div className="flex items-baseline justify-between gap-3">
+                  <h3 className="text-lg font-medium text-foreground">
                     {name}
                   </h3>
-                  <p className="text-sm text-muted-foreground">{description}</p>
+                  {popular ? (
+                    <span className="kicker !text-primary">Recommended</span>
+                  ) : null}
                 </div>
+                <p className="mt-1 min-h-[2.5rem] text-sm text-muted-foreground">
+                  {description}
+                </p>
 
-                <div className="mb-8 rounded-full">
-                  <div className="flex items-end gap-1">
-                    <span className="text-5xl font-extrabold tracking-[-0.03em] text-foreground">
-                      {displayPrice}
+                <div className="mt-6 flex items-baseline gap-1.5">
+                  <span className="font-display text-5xl leading-none text-foreground">
+                    {displayPrice}
+                  </span>
+                  {isPaid ? (
+                    <span className="text-muted-foreground">
+                      {isAnnual ? "/yr" : "/mo"}
                     </span>
-                    {isPaid ? (
-                      <span className="mb-2 text-muted-foreground">
-                        {isAnnual ? "/yr" : "/mo"}
-                      </span>
-                    ) : null}
-                  </div>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {!isPaid
-                      ? "No card required. Upgrade when you need more capacity."
-                      : isAnnual
-                        ? `Billed annually (${formatUsdPrice(annualTotal / 12)}/mo). Includes a ${PLAN_TRIAL_DAYS}-day free trial and saves ${ANNUAL_DISCOUNT_PERCENT}%.`
-                        : `Billed monthly. Includes a ${PLAN_TRIAL_DAYS}-day free trial.`}
-                  </p>
+                  ) : null}
                 </div>
+                <p className="mt-2 min-h-[2.5rem] text-xs leading-relaxed text-muted-foreground">
+                  {!isPaid
+                    ? "No card required. Upgrade when you need more capacity."
+                    : isAnnual
+                      ? `Billed annually (${formatUsdPrice(annualTotal / 12)}/mo). Includes a ${PLAN_TRIAL_DAYS}-day free trial and saves ${ANNUAL_DISCOUNT_PERCENT}%.`
+                      : `Billed monthly. Includes a ${PLAN_TRIAL_DAYS}-day free trial.`}
+                </p>
 
                 <Button
                   asChild
-                  className="mb-8 rounded-full"
+                  className="mt-6"
                   variant={popular ? "default" : "outline"}
                 >
                   <NextLink href={ctaHref}>{cta}</NextLink>
                 </Button>
 
-                <div className="flex flex-1 flex-col gap-3">
+                <ul className="mt-8 flex flex-1 flex-col text-sm">
                   {features.map((f) => (
-                    <div key={f} className="flex items-start gap-3">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                      <span className="text-sm text-foreground/80">{f}</span>
-                    </div>
+                    <li
+                      key={f}
+                      className="flex items-start gap-2.5 border-t border-border py-2"
+                    >
+                      <Check
+                        aria-hidden
+                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
+                      />
+                      <span className="text-foreground">{f}</span>
+                    </li>
                   ))}
                   {missing.map((f) => (
-                    <div key={f} className="flex items-start gap-3 opacity-40">
-                      <X className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
-                      <span className="text-sm text-muted-foreground">{f}</span>
-                    </div>
+                    <li
+                      key={f}
+                      className="flex items-start gap-2.5 border-t border-border py-2 text-muted-foreground"
+                    >
+                      <X aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                      <span>
+                        <span className="sr-only">Not included: </span>
+                        {f}
+                      </span>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
             );
           },
         )}
       </div>
 
-      <div className="mt-6 rounded-2xl bg-muted px-6 py-5">
-        <p className="mb-2 text-sm text-muted-foreground">
+      <div className="mt-2 border-t border-border pt-5 text-sm text-muted-foreground">
+        <p>
           Online card payments through Stripe are in development for the Scale
           plan.
         </p>
-        <p className="text-sm text-muted-foreground">
+        <p className="mt-1">
           Need more than 10 team members?{" "}
           <NextLink
             href="/contact"
-            className="font-medium text-primary hover:underline"
+            className="text-foreground underline decoration-foreground/25 underline-offset-4 hover:decoration-foreground"
           >
             Contact us
           </NextLink>{" "}

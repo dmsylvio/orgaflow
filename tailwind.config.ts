@@ -6,14 +6,6 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        /* Marketing: midnight surfaces + mint accent. */
-        ink: {
-          DEFAULT: "#070A1A",
-          800: "#0B1026",
-          700: "#121838",
-          600: "#1B2350",
-        },
-        mint: "#10B981",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -64,6 +56,8 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        mono: ["var(--font-mono)", "ui-monospace", "monospace"],
+        display: ["var(--font-display)", "Georgia", "serif"],
       },
     },
   },

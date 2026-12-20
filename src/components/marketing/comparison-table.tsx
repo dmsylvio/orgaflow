@@ -11,27 +11,16 @@ import { cn } from "@/lib/utils";
 function CellValue({ value, highlight }: { value: Cell; highlight: boolean }) {
   if (value === true) {
     return (
-      <span className="inline-flex items-center gap-1.5">
-        <span
-          className={cn(
-            "flex h-6 w-6 items-center justify-center rounded-full",
-            highlight
-              ? "bg-emerald-500 text-white"
-              : "bg-emerald-50 text-emerald-600",
-          )}
-        >
-          <Check aria-hidden className="h-3.5 w-3.5" strokeWidth={3} />
-        </span>
+      <span className="inline-flex text-primary">
+        <Check aria-hidden className="h-4 w-4" strokeWidth={2.5} />
         <span className="sr-only">Yes</span>
       </span>
     );
   }
   if (value === false) {
     return (
-      <span className="inline-flex items-center">
-        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-slate-100 text-slate-400">
-          <Minus aria-hidden className="h-3.5 w-3.5" strokeWidth={3} />
-        </span>
+      <span className="inline-flex text-muted-foreground/60">
+        <Minus aria-hidden className="h-4 w-4" />
         <span className="sr-only">No</span>
       </span>
     );
@@ -40,7 +29,7 @@ function CellValue({ value, highlight }: { value: Cell; highlight: boolean }) {
     <span
       className={cn(
         "text-sm leading-snug",
-        highlight ? "font-semibold text-foreground" : "text-muted-foreground",
+        highlight ? "text-foreground" : "text-muted-foreground",
       )}
     >
       {value}
@@ -68,7 +57,7 @@ export function ComparisonTable({
             <tr>
               <th
                 scope="col"
-                className="w-[32%] pb-4 pr-4 text-sm font-semibold text-muted-foreground"
+                className="w-[32%] border-b border-foreground/25 pb-3 pr-4 align-bottom text-sm font-normal text-muted-foreground"
               >
                 Feature
               </th>
@@ -79,13 +68,12 @@ export function ComparisonTable({
                     key={vendor}
                     scope="col"
                     className={cn(
-                      "px-4 pb-4 pt-4 align-bottom text-sm font-bold",
-                      us &&
-                        "rounded-t-2xl bg-ink text-white shadow-[0_-20px_40px_-20px_rgba(99,102,241,0.6)]",
+                      "border-b border-foreground/25 px-4 pb-3 pt-3 align-bottom text-sm font-semibold",
+                      us && "border-t-2 border-t-primary bg-accent/60",
                     )}
                   >
                     {us ? (
-                      <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.14em] text-emerald-300">
+                      <span className="kicker mb-1 block !text-accent-foreground">
                         Best for client work
                       </span>
                     ) : null}
@@ -99,10 +87,10 @@ export function ComparisonTable({
             {COMPARISON_ROWS.map((row, rowIndex) => {
               const last = rowIndex === COMPARISON_ROWS.length - 1;
               return (
-                <tr key={row.feature} className="group">
+                <tr key={row.feature}>
                   <th
                     scope="row"
-                    className="border-t border-border py-4 pr-4 align-top text-sm font-semibold text-foreground"
+                    className="border-b border-border py-3.5 pr-4 align-top text-sm font-medium text-foreground"
                   >
                     {row.feature}
                     {row.hint ? (
@@ -117,11 +105,9 @@ export function ComparisonTable({
                       <td
                         key={vendor}
                         className={cn(
-                          "border-t px-4 py-4 align-top transition-colors",
-                          us
-                            ? "border-white/10 bg-ink [&_.text-foreground]:text-white"
-                            : "border-border group-hover:bg-muted/60",
-                          us && last && "rounded-b-2xl",
+                          "border-b border-border px-4 py-3.5 align-top",
+                          us && "bg-accent/60",
+                          last && "border-b-foreground/25",
                         )}
                       >
                         <CellValue value={row.values[vendor]} highlight={us} />
@@ -134,7 +120,7 @@ export function ComparisonTable({
           </tbody>
         </table>
       </div>
-      <p className="mt-6 max-w-3xl text-xs leading-relaxed text-muted-foreground">
+      <p className="mt-5 max-w-3xl text-xs leading-relaxed text-muted-foreground">
         Based on each vendor's public website and US list prices with monthly
         billing, checked in {COMPARISON_CHECKED_ON}. Competitor plans,
         promotions, and features change often, so confirm details on their

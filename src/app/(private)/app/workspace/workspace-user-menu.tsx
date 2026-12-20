@@ -1,7 +1,5 @@
 "use client";
 
-import { LogOut } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { signOutAndRedirect, useSession } from "@/lib/auth-client";
 
 export function WorkspaceUserMenu() {
@@ -9,19 +7,17 @@ export function WorkspaceUserMenu() {
   if (!session?.user) return null;
 
   return (
-    <div className="flex items-center gap-3">
-      <span className="hidden text-sm text-muted-foreground sm:inline">
+    <div className="flex items-center gap-4 text-sm">
+      <span className="hidden text-muted-foreground sm:inline">
         {session.user.email}
       </span>
-      <Button
-        variant="outline"
-        size="sm"
-        className="gap-1.5"
+      <button
+        type="button"
+        className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
         onClick={() => void signOutAndRedirect("/")}
       >
-        <LogOut className="h-4 w-4" />
         Log out
-      </Button>
+      </button>
     </div>
   );
 }

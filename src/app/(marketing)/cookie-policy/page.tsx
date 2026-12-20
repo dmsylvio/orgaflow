@@ -99,7 +99,7 @@ export default function CookiePolicyPage() {
       {/* Hero */}
       <section className="py-16">
         <div className="mx-auto max-w-3xl px-6">
-          <h1 className="mb-3 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+          <h1 className="mb-3 text-[2.5rem] leading-[1.05] text-foreground sm:text-[3.25rem]">
             Cookie Policy
           </h1>
           <p className="text-muted-foreground">
@@ -119,7 +119,7 @@ export default function CookiePolicyPage() {
 
         {/* What are cookies */}
         <div className="mt-10">
-          <h2 className="mb-3 text-lg font-bold text-foreground">
+          <h2 className="mb-3 text-[1.375rem] leading-tight text-foreground">
             1. What Are Cookies?
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
@@ -134,7 +134,7 @@ export default function CookiePolicyPage() {
 
         {/* Types */}
         <div className="mt-10">
-          <h2 className="mb-3 text-lg font-bold text-foreground">
+          <h2 className="mb-3 text-[1.375rem] leading-tight text-foreground">
             2. Types of Cookies We Use
           </h2>
           <div className="flex flex-col gap-5">
@@ -159,7 +159,7 @@ export default function CookiePolicyPage() {
               return (
                 <div
                   key={type}
-                  className="rounded-xl border border-border bg-background p-5 shadow-sm"
+                  className="rounded-md border border-border bg-card p-5"
                 >
                   <div className="mb-2 flex items-center gap-2">
                     <span
@@ -179,7 +179,7 @@ export default function CookiePolicyPage() {
 
         {/* Cookie table */}
         <div className="mt-10">
-          <h2 className="mb-4 text-lg font-bold text-foreground">
+          <h2 className="mb-4 text-[1.375rem] leading-tight text-foreground">
             3. Cookies We Set
           </h2>
           <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
@@ -187,7 +187,7 @@ export default function CookiePolicyPage() {
             exhaustive, and third-party providers may set additional cookies
             when you use their features.
           </p>
-          <div className="overflow-hidden rounded-xl border border-border">
+          <div className="overflow-hidden rounded-md border border-border">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
@@ -236,7 +236,7 @@ export default function CookiePolicyPage() {
 
         {/* Managing */}
         <div className="mt-10">
-          <h2 className="mb-3 text-lg font-bold text-foreground">
+          <h2 className="mb-3 text-[1.375rem] leading-tight text-foreground">
             4. Managing Cookies
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
@@ -262,7 +262,7 @@ export default function CookiePolicyPage() {
 
         {/* Third-party */}
         <div className="mt-10">
-          <h2 className="mb-3 text-lg font-bold text-foreground">
+          <h2 className="mb-3 text-[1.375rem] leading-tight text-foreground">
             5. Third-Party Cookies
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
@@ -277,15 +277,15 @@ export default function CookiePolicyPage() {
             >
               Stripe's Privacy Policy
             </a>
-            . Google Analytics sets
-            cookies on our public website to help us understand how visitors
-            use it. We do not use third-party advertising cookies.
+            . Google Analytics sets cookies on our public website to help us
+            understand how visitors use it. We do not use third-party
+            advertising cookies.
           </p>
         </div>
 
         {/* Changes */}
         <div className="mt-10">
-          <h2 className="mb-3 text-lg font-bold text-foreground">
+          <h2 className="mb-3 text-[1.375rem] leading-tight text-foreground">
             6. Changes to This Policy
           </h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
@@ -298,7 +298,9 @@ export default function CookiePolicyPage() {
 
         {/* Contact */}
         <div className="mt-10">
-          <h2 className="mb-3 text-lg font-bold text-foreground">7. Contact</h2>
+          <h2 className="mb-3 text-[1.375rem] leading-tight text-foreground">
+            7. Contact
+          </h2>
           <p className="text-sm leading-relaxed text-muted-foreground">
             For questions about our use of cookies, contact us at{" "}
             <strong className="text-foreground">app@orgaflow.dev</strong> or via

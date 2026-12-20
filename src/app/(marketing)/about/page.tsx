@@ -57,7 +57,7 @@ export default function AboutPage() {
 
       <section className="mx-auto grid max-w-6xl gap-12 px-6 py-20 lg:grid-cols-[3fr_2fr] lg:gap-20">
         <div>
-          <h2 className="text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">
+          <h2 className="text-[2.25rem] leading-[1.08] sm:text-[2.75rem]">
             Why Orgaflow exists
           </h2>
           <div className="mt-6 flex max-w-2xl flex-col gap-5 text-lg leading-relaxed text-muted-foreground">
@@ -79,11 +79,11 @@ export default function AboutPage() {
           </div>
         </div>
 
-        <ol className="self-start rounded-3xl bg-muted p-6">
+        <ol className="self-start border-b border-border">
           {MILESTONES.map(({ when, title, body }) => (
-            <li key={title} className="pb-8 last:pb-0">
-              <p className="text-sm font-semibold text-primary">{when}</p>
-              <h3 className="mt-1 text-lg font-bold">{title}</h3>
+            <li key={title} className="border-t border-border py-5">
+              <p className="kicker">{when}</p>
+              <h3 className="mt-1.5 text-lg font-medium">{title}</h3>
               <p className="mt-1 leading-relaxed text-muted-foreground">
                 {body}
               </p>
@@ -92,17 +92,15 @@ export default function AboutPage() {
         </ol>
       </section>
 
-      <section className="relative mx-3 overflow-hidden rounded-[2rem] bg-gradient-to-br from-indigo-600 via-violet-600 to-indigo-700 text-white sm:mx-5">
+      <section className="border-y border-border bg-sidebar">
         <div className="mx-auto grid max-w-6xl gap-8 px-6 py-20 md:grid-cols-2 md:gap-16">
           <div>
-            <h2 className="text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">
+            <h2 className="text-[2.25rem] leading-[1.08] sm:text-[2.75rem]">
               Sylvio Lima
             </h2>
-            <p className="mt-2 font-semibold text-indigo-200">
-              Founder and owner
-            </p>
+            <p className="kicker mt-2">Founder and owner</p>
           </div>
-          <p className="text-lg leading-relaxed text-indigo-50">
+          <p className="font-display text-[1.375rem] leading-relaxed text-foreground">
             I'm a full-stack developer with more than 10 years of experience,
             from enterprise government systems to SaaS platforms and client
             websites. I build and support Orgaflow myself, so when you write in,
@@ -112,13 +110,13 @@ export default function AboutPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-6 py-20">
-        <h2 className="text-3xl font-extrabold tracking-[-0.03em] sm:text-4xl">
+        <h2 className="text-[2.25rem] leading-[1.08] sm:text-[2.75rem]">
           How we work
         </h2>
         <dl className="mt-10 grid gap-x-12 md:grid-cols-2">
           {VALUES.map(({ title, body }) => (
             <div key={title} className="border-t border-foreground/15 py-5">
-              <dt className="text-lg font-bold">{title}</dt>
+              <dt className="text-lg font-medium">{title}</dt>
               <dd className="mt-1 leading-relaxed text-muted-foreground">
                 {body}
               </dd>

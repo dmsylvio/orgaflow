@@ -1,18 +1,15 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Plus } from "lucide-react";
+import { ArrowLeft, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { CurrencyPicker } from "@/components/ui/currency-picker";
 import { Input } from "@/components/ui/input";
 import { LanguagePicker } from "@/components/ui/language-picker";
-import { Separator } from "@/components/ui/separator";
-import { Spinner } from "@/components/ui/spinner";
 import { appPaths } from "@/lib/app-paths";
 import { toast } from "@/lib/toast";
-import { cn } from "@/lib/utils";
 import {
   createOrganizationDetailsSchema,
   createOrganizationInputSchema,
@@ -20,7 +17,7 @@ import {
   type WorkspacePlan,
 } from "@/schemas/workspace";
 import { useTRPC } from "@/trpc/client";
-import { OrgCardScroll, PlanScroll, WorkspaceHero } from "./workspace-ui";
+import { OrgList, PlanPicker, planLabel, planPrice } from "./workspace-ui";
 
 // ---------------------------------------------------------------------------
 // Local primitives
@@ -31,79 +28,82 @@ interface FormFieldProps {
   htmlFor: string;
   children: ReactNode;
   hint?: string;
+  optional?: boolean;
 }
 
-function FormField({ label, htmlFor, children, hint }: FormFieldProps) {
+function FormField({
+  label,
+  htmlFor,
+  children,
+  hint,
+  optional,
+}: FormFieldProps) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={htmlFor} className="text-sm font-medium text-foreground">
+      <label htmlFor={htmlFor} className="text-sm text-foreground">
         {label}
+        {optional ? (
+          <span className="ml-1.5 text-xs text-muted-foreground">Optional</span>
+        ) : null}
       </label>
       {children}
-      {hint ? (
-        <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
-      ) : null}
+      {hint ? <p className="text-xs text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
 
-interface FormSectionProps {
+/** Settings-style row: what it is on the left, the fields on the right. */
+function FormSection({
+  title,
+  description,
+  children,
+}: {
   title: string;
+  description: string;
   children: ReactNode;
-}
-
-function FormSection({ title, children }: FormSectionProps) {
+}) {
   return (
-    <div className="mb-4 app-card p-5 sm:p-6">
-      <h2 className="mb-4 text-base font-semibold text-foreground">{title}</h2>
-      {children}
-    </div>
+    <section className="grid gap-4 border-t border-border py-6 md:grid-cols-[13rem_minmax(0,1fr)] md:gap-8">
+      <div>
+        <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{description}</p>
+      </div>
+      <div className="flex flex-col gap-4">{children}</div>
+    </section>
   );
 }
 
-// Step breadcrumb pill indicator
 type FlowStep = "pick-org" | "create-details" | "create-plan";
 
-const STEPS: { id: FlowStep; label: string }[] = [
-  { id: "create-details", label: "Details" },
-  { id: "create-plan", label: "Plan" },
-];
-
-function StepIndicator({ current }: { current: FlowStep }) {
+function FlowHeader({
+  step,
+  title,
+  description,
+  onBack,
+  backLabel,
+}: {
+  step: 1 | 2;
+  title: string;
+  description: string;
+  onBack: () => void;
+  backLabel: string;
+}) {
   return (
-    <ol className="mb-8 flex items-center gap-3" aria-label="Progress">
-      {STEPS.map((step, i) => {
-        const active = current === step.id;
-        const done = current === "create-plan" && step.id === "create-details";
-        return (
-          <li key={step.id} className="flex items-center gap-3">
-            {i > 0 && <span aria-hidden className="h-px w-8 bg-border" />}
-            <span className="flex items-center gap-2">
-              <span
-                className={cn(
-                  "flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold",
-                  active
-                    ? "bg-primary text-primary-foreground"
-                    : done
-                      ? "bg-emerald-100 text-emerald-700"
-                      : "bg-muted text-muted-foreground",
-                )}
-              >
-                {done ? <Check className="h-3.5 w-3.5" /> : i + 1}
-              </span>
-              <span
-                className={cn(
-                  "text-sm font-medium",
-                  active ? "text-foreground" : "text-muted-foreground",
-                )}
-              >
-                {step.label}
-              </span>
-            </span>
-          </li>
-        );
-      })}
-    </ol>
+    <header className="mb-6">
+      <button
+        type="button"
+        onClick={onBack}
+        className="mb-5 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" />
+        {backLabel}
+      </button>
+      <p className="app-num text-xs text-muted-foreground">Step {step} of 2</p>
+      <h1 className="app-page-title mt-1">{title}</h1>
+      <p className="mt-1 max-w-xl text-sm text-muted-foreground">
+        {description}
+      </p>
+    </header>
   );
 }
 
@@ -296,13 +296,18 @@ export function WorkspaceScreen() {
 
   if (isPending) {
     return (
-      <div className="flex min-h-96 items-center justify-center p-8">
-        <div className="flex items-center gap-3 app-card p-6">
-          <Spinner className="size-5 text-primary" label="Loading" />
-          <p className="text-sm text-muted-foreground">
-            Loading your workspace…
-          </p>
+      <div className="mx-auto max-w-2xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
+        <div className="app-shimmer h-6 w-40 rounded-sm" />
+        <div className="app-shimmer mt-3 h-4 w-72 rounded-sm" />
+        <div className="mt-8 space-y-px overflow-hidden rounded-md border border-border">
+          {[0, 1].map((i) => (
+            <div key={i} className="flex items-center gap-3 bg-card px-4 py-3">
+              <div className="app-shimmer h-9 w-9 rounded-sm" />
+              <div className="app-shimmer h-4 w-48 rounded-sm" />
+            </div>
+          ))}
         </div>
+        <span className="sr-only">Loading your workspaces</span>
       </div>
     );
   }
@@ -318,106 +323,108 @@ export function WorkspaceScreen() {
       languageOptions.length > 0 && currencyOptions.length > 0;
 
     return (
-      <div className="mx-auto max-w-2xl px-4 pb-16 pt-10 sm:px-6">
-        <StepIndicator current="create-details" />
-        <h1 className="app-page-title mb-1">Organization details</h1>
-        <p className="mb-8 text-sm text-muted-foreground">
-          Name, optional phone, registered address, default language, and
-          currency. The URL slug is generated automatically from the name.
-        </p>
+      <div className="mx-auto max-w-3xl px-4 pb-16 pt-8 sm:px-6">
+        <FlowHeader
+          step={1}
+          title="New workspace"
+          description="One workspace per business. This is what appears on your estimates and invoices."
+          onBack={() => setStep("pick-org")}
+          backLabel={orgList.length > 0 ? "Workspaces" : "Back"}
+        />
 
         {referencePending ? (
-          <div className="flex items-center justify-center gap-3 py-12">
-            <Spinner className="size-5 text-primary" />
-            <span className="text-sm text-muted-foreground">
-              Loading reference data…
-            </span>
+          <div className="space-y-4 border-t border-border py-6">
+            <div className="app-shimmer h-10 rounded-sm" />
+            <div className="app-shimmer h-10 rounded-sm" />
+            <div className="app-shimmer h-10 rounded-sm" />
           </div>
         ) : (
-          <>
-            <FormSection title="Organization">
-              <div className="flex flex-col gap-4">
-                <FormField label="Organization name" htmlFor="org-name">
-                  <Input
-                    id="org-name"
-                    value={orgName}
-                    onChange={(e) => setOrgName(e.target.value)}
-                    placeholder="e.g. Acme Studio Lda."
-                    autoComplete="organization"
-                  />
-                </FormField>
-                <FormField label="Phone" htmlFor="org-phone">
-                  <Input
-                    id="org-phone"
-                    type="tel"
-                    value={businessPhone}
-                    onChange={(e) => setBusinessPhone(e.target.value)}
-                    placeholder="Optional"
-                    autoComplete="tel"
-                  />
-                </FormField>
-              </div>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              handleDetailsNext();
+            }}
+          >
+            <FormSection
+              title="Business"
+              description="The web address is made from the name."
+            >
+              <FormField label="Business name" htmlFor="org-name">
+                <Input
+                  id="org-name"
+                  value={orgName}
+                  onChange={(e) => setOrgName(e.target.value)}
+                  placeholder="Harbor Plumbing Co."
+                  autoComplete="organization"
+                  autoFocus
+                />
+              </FormField>
+              <FormField label="Phone" htmlFor="org-phone" optional>
+                <Input
+                  id="org-phone"
+                  type="tel"
+                  value={businessPhone}
+                  onChange={(e) => setBusinessPhone(e.target.value)}
+                  autoComplete="tel"
+                  className="sm:max-w-xs"
+                />
+              </FormField>
             </FormSection>
 
-            <FormSection title="Registered address">
-              <div className="flex flex-col gap-4">
-                <FormField label="Street address" htmlFor="org-addr1">
+            <FormSection
+              title="Address"
+              description="Printed in the header of your documents."
+            >
+              <FormField label="Street address" htmlFor="org-addr1">
+                <Input
+                  id="org-addr1"
+                  value={addressLine1}
+                  onChange={(e) => setAddressLine1(e.target.value)}
+                  autoComplete="address-line1"
+                />
+              </FormField>
+              <FormField label="Apartment, suite" htmlFor="org-addr2" optional>
+                <Input
+                  id="org-addr2"
+                  value={addressLine2}
+                  onChange={(e) => setAddressLine2(e.target.value)}
+                  autoComplete="address-line2"
+                />
+              </FormField>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,0.8fr)]">
+                <FormField label="City" htmlFor="org-city">
                   <Input
-                    id="org-addr1"
-                    value={addressLine1}
-                    onChange={(e) => setAddressLine1(e.target.value)}
-                    placeholder="Street, number, floor"
-                    autoComplete="street-address"
+                    id="org-city"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    autoComplete="address-level2"
                   />
                 </FormField>
-                <FormField label="Address line 2" htmlFor="org-addr2">
-                  <Input
-                    id="org-addr2"
-                    value={addressLine2}
-                    onChange={(e) => setAddressLine2(e.target.value)}
-                    placeholder="Suite, building (optional)"
-                    autoComplete="address-line2"
-                  />
-                </FormField>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <FormField label="City" htmlFor="org-city">
-                    <Input
-                      id="org-city"
-                      value={city}
-                      onChange={(e) => setCity(e.target.value)}
-                      placeholder="City"
-                      autoComplete="address-level2"
-                    />
-                  </FormField>
-                  <FormField label="Postal code" htmlFor="org-postal">
-                    <Input
-                      id="org-postal"
-                      value={postalCode}
-                      onChange={(e) => setPostalCode(e.target.value)}
-                      placeholder="ZIP / postal code"
-                      autoComplete="postal-code"
-                    />
-                  </FormField>
-                </div>
-                <FormField label="Region / state" htmlFor="org-region">
+                <FormField label="State / region" htmlFor="org-region" optional>
                   <Input
                     id="org-region"
                     value={region}
                     onChange={(e) => setRegion(e.target.value)}
-                    placeholder="Optional"
                     autoComplete="address-level1"
+                  />
+                </FormField>
+                <FormField label="Postal code" htmlFor="org-postal">
+                  <Input
+                    id="org-postal"
+                    value={postalCode}
+                    onChange={(e) => setPostalCode(e.target.value)}
+                    autoComplete="postal-code"
                   />
                 </FormField>
               </div>
             </FormSection>
 
-            <FormSection title="Language & currency">
+            <FormSection
+              title="Defaults"
+              description="Used for new documents. You can change both later in Preferences."
+            >
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <FormField
-                  label="Default Language"
-                  htmlFor="org-language"
-                  hint="Can be changed later in Preferences."
-                >
+                <FormField label="Language" htmlFor="org-language">
                   <LanguagePicker
                     id="org-language"
                     languages={languageOptions}
@@ -425,11 +432,7 @@ export function WorkspaceScreen() {
                     onValueChange={setLanguageCode}
                   />
                 </FormField>
-                <FormField
-                  label="Default currency"
-                  htmlFor="org-currency"
-                  hint="Can be changed later in Preferences."
-                >
+                <FormField label="Currency" htmlFor="org-currency">
                   <CurrencyPicker
                     id="org-currency"
                     currencies={currencyOptions}
@@ -440,8 +443,7 @@ export function WorkspaceScreen() {
               </div>
             </FormSection>
 
-            <Separator className="my-6" />
-            <div className="flex flex-wrap justify-end gap-3">
+            <div className="flex items-center justify-end gap-2 border-t border-border pt-5">
               <Button
                 type="button"
                 variant="ghost"
@@ -449,15 +451,11 @@ export function WorkspaceScreen() {
               >
                 Cancel
               </Button>
-              <Button
-                type="button"
-                onClick={handleDetailsNext}
-                disabled={!canSubmitReferences}
-              >
-                Continue to plan
+              <Button type="submit" disabled={!canSubmitReferences}>
+                Continue
               </Button>
             </div>
-          </>
+          </form>
         )}
       </div>
     );
@@ -468,22 +466,52 @@ export function WorkspaceScreen() {
   // -------------------------------------------------------------------------
 
   if (step === "create-plan") {
+    const summary = selectedPlan
+      ? planPrice(selectedPlan, billingInterval)
+      : null;
+
     return (
-      <div className="mx-auto max-w-5xl px-4 pb-16 pt-10 sm:px-6">
-        <StepIndicator current="create-plan" />
-        <h1 className="app-page-title mb-1">Choose a plan</h1>
-        <p className="mb-8 text-sm text-muted-foreground">
-          Starter is free and opens immediately. Growth expands capacity, and
-          Scale unlocks payments and automation.
-        </p>
-        <PlanScroll
-          billingInterval={billingInterval}
-          onBillingIntervalChange={setBillingInterval}
-          selectedPlan={selectedPlan}
-          onSelectPlan={setSelectedPlan}
-          onCreateOrganization={handleCreateOrganization}
-          isCreatePending={createOrg.isPending}
-        />
+      <div className="pb-24">
+        <div className="mx-auto max-w-5xl px-4 pt-8 sm:px-6">
+          <FlowHeader
+            step={2}
+            title="Pick a plan"
+            description="Starter is free and opens right away. Paid plans start with a trial; you can switch plans at any time."
+            onBack={() => setStep("create-details")}
+            backLabel="Details"
+          />
+          <PlanPicker
+            billingInterval={billingInterval}
+            onBillingIntervalChange={setBillingInterval}
+            selectedPlan={selectedPlan}
+            onSelectPlan={setSelectedPlan}
+          />
+        </div>
+
+        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-border bg-background/95 backdrop-blur-sm">
+          <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3 sm:px-6">
+            <p className="min-w-0 flex-1 truncate text-sm">
+              <span className="font-medium text-foreground">
+                {orgName.trim() || "New workspace"}
+              </span>
+              <span className="text-muted-foreground">
+                {selectedPlan && summary
+                  ? ` · ${planLabel(selectedPlan)}, ${summary.price}${summary.suffix}`
+                  : " · choose a plan"}
+              </span>
+            </p>
+            <Button
+              type="button"
+              onClick={handleCreateOrganization}
+              loading={createOrg.isPending}
+              disabled={!selectedPlan || createOrg.isPending}
+            >
+              {selectedPlan && selectedPlan !== "starter"
+                ? "Start trial"
+                : "Create workspace"}
+            </Button>
+          </div>
+        </div>
       </div>
     );
   }
@@ -492,41 +520,55 @@ export function WorkspaceScreen() {
   // Default — Pick org
   // -------------------------------------------------------------------------
 
+  const busy = setActive.isPending || resumeCheckout.isPending;
+
   return (
-    <div className="mx-auto max-w-xl px-4 pb-16 pt-12 sm:px-6 sm:pt-16">
-      <WorkspaceHero hasWorkspaces={orgList.length > 0} />
+    <div className="mx-auto max-w-2xl px-4 pb-16 pt-10 sm:px-6 sm:pt-14">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h1 className="app-page-title">
+            {orgList.length > 0 ? "Your workspaces" : "Set up your business"}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {orgList.length > 0
+              ? "Each workspace keeps its own customers, documents and team."
+              : "Create a workspace to start sending estimates and invoices. Starter is free."}
+          </p>
+        </div>
+        {orgList.length > 0 ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="gap-1.5"
+            onClick={handleStartCreate}
+          >
+            <Plus />
+            New workspace
+          </Button>
+        ) : null}
+      </header>
 
       {orgList.length > 0 ? (
-        <OrgCardScroll
+        <OrgList
           organizations={orgList}
-          selectedId={selectedOrgId}
-          onSelect={setSelectedOrgId}
-          onAccessOrganization={handleAccessOrganization}
-          onResumeBilling={handleResumeBilling}
-          isAccessPending={setActive.isPending}
-          isResumePending={resumeCheckout.isPending}
+          pendingId={busy ? selectedOrgId : null}
+          onOpen={(id) => {
+            setSelectedOrgId(id);
+            void handleAccessOrganization(id);
+          }}
+          onResumeBilling={(id) => {
+            setSelectedOrgId(id);
+            void handleResumeBilling(id);
+          }}
+          isBusy={busy}
         />
-      ) : null}
-
-      <button
-        type="button"
-        onClick={handleStartCreate}
-        className="flex w-full items-center gap-3 rounded-xl border border-dashed border-border bg-card px-4 py-3.5 text-left transition-colors hover:border-primary/50 hover:bg-accent/40"
-      >
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent text-primary">
-          <Plus className="h-5 w-5" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-sm font-semibold text-foreground">
-            {orgList.length === 0
-              ? "Create your first workspace"
-              : "Create a new workspace"}
-          </span>
-          <span className="block text-sm text-muted-foreground">
-            Starter is free. Upgrade any time.
-          </span>
-        </span>
-      </button>
+      ) : (
+        <Button type="button" onClick={handleStartCreate} className="gap-1.5">
+          <Plus />
+          Create workspace
+        </Button>
+      )}
     </div>
   );
 }

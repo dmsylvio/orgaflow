@@ -28,7 +28,7 @@ export default function PrivacyPolicyPage() {
       {/* Hero */}
       <section className="py-16">
         <div className="mx-auto max-w-3xl px-6">
-          <h1 className="mb-3 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
+          <h1 className="mb-3 text-[2.5rem] leading-[1.05] text-foreground sm:text-[3.25rem]">
             Privacy Policy
           </h1>
           <p className="text-muted-foreground">
@@ -283,7 +283,7 @@ export default function PrivacyPolicyPage() {
             },
           ].map(({ title, content }) => (
             <div key={title} className="mt-10">
-              <h2 className="mb-3 text-lg font-bold text-foreground">
+              <h2 className="mb-3 text-[1.375rem] leading-tight text-foreground">
                 {title}
               </h2>
               <div className="space-y-3 text-sm leading-relaxed text-muted-foreground [&_strong]:font-semibold [&_strong]:text-foreground [&_ul]:ml-5 [&_ul]:list-disc [&_ul]:space-y-1.5">

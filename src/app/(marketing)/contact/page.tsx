@@ -23,27 +23,25 @@ export default function ContactPage() {
 
       <section className="mx-auto grid max-w-6xl gap-12 px-6 py-14 lg:grid-cols-[3fr_2fr] lg:gap-16">
         <div>
-          <h2 className="mb-6 text-2xl font-bold tracking-tight">
-            Send a message
-          </h2>
+          <h2 className="mb-6 text-[1.75rem] leading-tight">Send a message</h2>
           <ContactForm />
         </div>
 
         <div className="lg:pt-14">
-          <dl className="rounded-3xl bg-muted px-6 py-2">
-            <div className="border-t border-foreground/15 py-4 first:border-t-0">
-              <dt className="font-bold">Email</dt>
+          <dl className="border-b border-border">
+            <div className="border-t border-border py-4">
+              <dt className="kicker">Email</dt>
               <dd className="mt-1">
                 <a
                   href="mailto:app@orgaflow.dev"
-                  className="text-primary underline underline-offset-4"
+                  className="text-foreground underline decoration-foreground/25 underline-offset-4 hover:decoration-foreground"
                 >
                   app@orgaflow.dev
                 </a>
               </dd>
             </div>
-            <div className="border-t border-foreground/15 py-4 first:border-t-0">
-              <dt className="font-bold">Mailing address</dt>
+            <div className="border-t border-border py-4">
+              <dt className="kicker">Mailing address</dt>
               <dd className="mt-1 text-muted-foreground">
                 <a
                   href="https://www.google.com/maps/search/?api=1&query=1600%20E%208th%20Ave%20A200%2C%20Tampa%2C%20FL%2033605"
@@ -53,8 +51,8 @@ export default function ContactPage() {
                 </a>
               </dd>
             </div>
-            <div className="border-t border-foreground/15 py-4">
-              <dt className="font-bold">Phone support</dt>
+            <div className="border-t border-border py-4">
+              <dt className="kicker">Phone support</dt>
               <dd className="mt-1 text-muted-foreground">
                 We don't offer phone support right now. Email is the best way to
                 reach us.

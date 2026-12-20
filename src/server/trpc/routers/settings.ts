@@ -499,7 +499,7 @@ export const settingsRouter = createTRPCRouter({
 
   /**
    * Lightweight subscription status check available to all org members.
-   * Used by PaymentAlertBanner in app-shell to show past_due / unpaid alerts.
+   * Used by PaymentAlert in the panel layout to show past_due / unpaid alerts.
    * Does NOT expose Stripe IDs, pricing, or other billing details.
    */
   getSubscriptionStatus: organizationProcedure.query(async ({ ctx }) => {

@@ -59,18 +59,83 @@
   }
 }
 
+/* ---------- Panel, workspace and marketing site: paper and ink ----------
+   Scoped to `.app-ui` (panel and workspace layouts) and `.marketing` (public
+   site layout). `body:has(...)` carries the same tokens to portaled menus. */
+body:has(.app-ui),
+.app-ui,
+body:has(.marketing),
+.marketing {
+  --background: 40 18% 97%;
+  --foreground: 30 8% 11%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 30 8% 11%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 30 8% 11%;
+
+  --border: 36 11% 87%;
+  --input: 36 9% 79%;
+  --ring: 162 52% 26%;
+
+  --primary: 162 52% 24%;
+  --primary-foreground: 40 30% 98%;
+
+  --secondary: 38 14% 93%;
+  --secondary-foreground: 30 8% 14%;
+
+  --muted: 38 14% 93%;
+  --muted-foreground: 30 5% 39%;
+
+  --accent: 150 22% 92%;
+  --accent-foreground: 162 52% 19%;
+
+  --radius: 0.375rem;
+
+  --sidebar: 38 16% 94%;
+  --sidebar-foreground: 30 6% 28%;
+  --sidebar-border: 36 11% 86%;
+  --sidebar-accent: 0 0% 100%;
+  --sidebar-accent-foreground: 30 8% 11%;
+  --sidebar-primary: 162 52% 24%;
+  --sidebar-primary-foreground: 40 30% 98%;
+
+  --font-sans: var(--font-ui);
+  font-family: var(--font-ui), system-ui, sans-serif;
+  font-feature-settings: normal;
+}
+
+/* Panel frame is h-dvh with its own scrolling <main>: no page scroll behind it. */
+html:has(.app-frame),
+body:has(.app-frame) {
+  overflow: hidden;
+}
+
 /* ---------- App (panel, auth, public documents) ---------- */
 @layer components {
   .app-page-title {
-    @apply text-2xl font-bold tracking-[-0.025em] text-foreground sm:text-[1.75rem];
+    @apply text-xl font-semibold tracking-[-0.01em] text-foreground;
   }
 
   .app-th {
-    @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground;
+    @apply text-xs font-medium text-muted-foreground;
   }
 
   .app-card {
-    @apply rounded-2xl border border-border/80 bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-18px_rgba(30,27,75,0.25)];
+    @apply rounded-md border border-border bg-card;
+  }
+
+  /* Page gutter for the panel. Applied once by the route layouts. */
+  .app-page {
+    @apply px-4 py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:px-6 md:px-8 md:py-7;
+  }
+
+  /* Tabular figures: amounts, counts, document numbers, dates. */
+  .app-num {
+    font-family: var(--font-mono), ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
   }
 
   .app-gradient {
@@ -126,58 +191,33 @@
 }
 
 .app-fade-in {
-  animation: app-fade-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: app-fade-in 0.15s ease-out both;
 }
 @keyframes app-fade-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
+/* Loading placeholder: a flat block that breathes, no sweeping highlight. */
 .app-shimmer {
-  background: linear-gradient(
-    110deg,
-    hsl(var(--muted)) 30%,
-    hsl(var(--border)) 50%,
-    hsl(var(--muted)) 70%
-  );
-  background-size: 250% 100%;
-  animation: app-shimmer 1.6s ease-in-out infinite;
+  background: hsl(var(--muted));
+  animation: app-shimmer 1.4s ease-in-out infinite;
 }
 @keyframes app-shimmer {
-  from {
-    background-position: 150% 0;
+  0%,
+  100% {
+    opacity: 1;
   }
-  to {
-    background-position: -50% 0;
+  50% {
+    opacity: 0.55;
   }
 }
 
-/* Marketing site: "midnight ink + iris" palette. Scoped so the app is unaffected. */
-.marketing {
-  --background: 228 33% 98%;
-  --foreground: 232 47% 8%;
-  --card: 0 0% 100%;
-  --card-foreground: 232 47% 8%;
-  --border: 228 24% 89%;
-  --input: 228 24% 84%;
-  --ring: 246 83% 60%;
-  --primary: 246 83% 60%;
-  --primary-foreground: 0 0% 100%;
-  --secondary: 228 30% 95%;
-  --secondary-foreground: 232 47% 8%;
-  --muted: 228 30% 95%;
-  --muted-foreground: 230 14% 38%;
-  --accent: 246 90% 96%;
-  --accent-foreground: 246 70% 40%;
-  --radius: 0.875rem;
-  color: hsl(var(--foreground));
-}
+/* ---------- Marketing site ---------- */
 
 .marketing :focus-visible {
   outline: 2px solid hsl(var(--primary));
@@ -185,242 +225,39 @@
 }
 
 .marketing .on-dark :focus-visible {
-  outline-color: #a5b4fc;
+  outline-color: hsl(var(--background));
 }
 
-/* ---------- Marketing effects ---------- */
-
-.marketing .text-gradient {
-  background: linear-gradient(100deg, #818cf8 0%, #c084fc 45%, #34d399 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* Headlines are set in the display serif. Beats weight/tracking utilities on
+   purpose, so every page (legal pages included) gets the same voice. */
+.marketing :is(h1, h2) {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 450;
+  letter-spacing: -0.02em;
+  font-optical-sizing: auto;
 }
 
-.marketing .text-gradient-dark {
-  background: linear-gradient(100deg, #4f46e5 0%, #9333ea 55%, #059669 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-
-/* Fine grid that fades out toward the edges. */
-.marketing .bg-grid {
-  background-image:
-    linear-gradient(to right, rgb(255 255 255 / 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(255 255 255 / 0.06) 1px, transparent 1px);
-  background-size: 56px 56px;
-  mask-image: radial-gradient(
-    ellipse 80% 70% at 50% 0%,
-    #000 40%,
-    transparent 100%
-  );
-}
-
-.marketing .bg-grid-light {
-  background-image:
-    linear-gradient(to right, hsl(var(--border)) 1px, transparent 1px),
-    linear-gradient(to bottom, hsl(var(--border)) 1px, transparent 1px);
-  background-size: 48px 48px;
-  mask-image: radial-gradient(
-    ellipse 70% 60% at 50% 0%,
-    #000 30%,
-    transparent 100%
-  );
-}
-
-/* Soft aurora glow used behind dark sections. */
-.marketing .aurora {
-  background:
-    radial-gradient(40% 50% at 20% 10%, rgb(99 102 241 / 0.45), transparent 70%),
-    radial-gradient(35% 45% at 80% 0%, rgb(168 85 247 / 0.35), transparent 70%),
-    radial-gradient(30% 40% at 60% 60%, rgb(16 185 129 / 0.18), transparent 70%);
-  filter: blur(20px);
-  animation: aurora-drift 18s ease-in-out infinite alternate;
-}
-
-@keyframes aurora-drift {
-  0% {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  50% {
-    transform: translate3d(-3%, 2%, 0) scale(1.05);
-  }
-  100% {
-    transform: translate3d(3%, -1%, 0) scale(1);
-  }
-}
-
-/* Gradient hairline border (works on rounded corners). */
-.marketing .ring-gradient {
-  position: relative;
-}
-.marketing .ring-gradient::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(
-    140deg,
-    rgb(129 140 248 / 0.9),
-    rgb(192 132 252 / 0.4) 40%,
-    rgb(52 211 153 / 0.6)
-  );
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  pointer-events: none;
-}
-
-/* 3D tilt for the hero product shot. */
-.marketing .tilt-in {
-  transform: perspective(2200px) rotateX(14deg) scale(0.96);
-  transform-origin: 50% 0%;
-  animation: tilt-settle 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.2s forwards;
-}
-@keyframes tilt-settle {
-  to {
-    transform: perspective(2200px) rotateX(0deg) scale(1);
-  }
-}
-
-.marketing .float-slow {
-  animation: float 7s ease-in-out infinite;
-}
-.marketing .float-slower {
-  animation: float 9s ease-in-out -3s infinite;
-}
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-.marketing .pop-in {
-  opacity: 0;
-  animation: pop-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1.2) forwards;
-}
-@keyframes pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.marketing .draw-line {
-  stroke-dasharray: 1200;
-  stroke-dashoffset: 1200;
-  animation: draw 2.2s cubic-bezier(0.4, 0, 0.2, 1) 0.6s forwards;
-}
-@keyframes draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.marketing .grow-bar {
-  transform-origin: bottom;
-  transform: scaleY(0);
-  animation: grow-bar 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-}
-@keyframes grow-bar {
-  to {
-    transform: scaleY(1);
-  }
-}
-
-.marketing .pulse-dot::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 9999px;
-  background: currentColor;
-  animation: pulse-ring 1.8s ease-out infinite;
-}
-@keyframes pulse-ring {
-  from {
-    transform: scale(1);
-    opacity: 0.6;
-  }
-  to {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-
-.marketing .marquee {
-  animation: marquee 32s linear infinite;
-}
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.marketing .shimmer {
-  background: linear-gradient(
-    110deg,
-    transparent 30%,
-    rgb(255 255 255 / 0.35) 50%,
-    transparent 70%
-  );
-  background-size: 250% 100%;
-  animation: shimmer 3.2s ease-in-out infinite;
-}
-@keyframes shimmer {
-  from {
-    background-position: 150% 0;
-  }
-  to {
-    background-position: -50% 0;
-  }
-}
-
-.marketing .progress-fill {
-  transform-origin: left;
-  animation: progress-fill var(--duration, 6s) linear forwards;
-}
-@keyframes progress-fill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
+/* Small mono label above a section title. */
+.marketing .kicker {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.02em;
+  color: hsl(var(--muted-foreground));
 }
 
 /* Scroll reveal. Content stays visible without JavaScript. */
 @media (scripting: enabled) {
   .marketing [data-reveal]:not([data-visible]) {
     opacity: 0;
-    transform: translateY(24px);
+    transform: translateY(8px);
   }
 }
 .marketing [data-reveal] {
   transition:
-    opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1),
-    transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+    opacity 0.5s ease-out,
+    transform 0.5s ease-out;
   transition-delay: var(--reveal-delay, 0ms);
-}
-
-/* Spotlight that follows the pointer on feature cards. */
-.marketing .spotlight {
-  background: radial-gradient(
-    420px circle at var(--mx, 50%) var(--my, 50%),
-    rgb(99 102 241 / 0.12),
-    transparent 60%
-  );
 }
 
 .roadmap-cards-container {

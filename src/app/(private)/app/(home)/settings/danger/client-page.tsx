@@ -29,7 +29,7 @@ function SettingsPage({
   children: React.ReactNode;
 }) {
   return (
-    <div className="w-full px-4 py-6 sm:px-6 md:px-8 md:py-8">
+    <div className="w-full">
       <div className="mb-6">
         <h1 className="app-page-title">{title}</h1>
         {description ? (

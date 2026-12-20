@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "sonner";
 import { getAppBaseUrl } from "@/lib/base-url";
-import { appFont } from "@/lib/fonts";
+import { appFont, displayFont, monoFont, uiFont } from "@/lib/fonts";
 import { TRPCReactProvider } from "@/trpc/client";
 import "@/styles/styles.css";
 
@@ -77,7 +77,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${appFont.variable} h-full`}
+      className={`${appFont.variable} ${uiFont.variable} ${monoFont.variable} ${displayFont.variable} h-full`}
       suppressHydrationWarning
     >
       <body className="h-full">
